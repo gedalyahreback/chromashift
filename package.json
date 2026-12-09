@@ -1,0 +1,10 @@
+{
+  "name": "chromashift",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "build:wordpress": "node scripts/build-wordpress.mjs"
+  }
+}

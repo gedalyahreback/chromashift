@@ -1,0 +1,14 @@
+[data-cs-selector]{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;padding:.75rem}
+[data-cs-selector] label{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+[data-cs-selector] :is(select,button){font:inherit;min-height:44px;padding:.4rem .7rem;border:1px solid currentColor;border-radius:5px;cursor:pointer}
+.cs-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-cs-palette] .cs-canvas{background:var(--cs-canvas);color:var(--cs-text)}
+html[data-cs-palette] .cs-surface{background:var(--cs-surface);color:var(--cs-text);border:1px solid var(--cs-border)}
+html[data-cs-palette] .cs-hero{background:var(--cs-hero);color:var(--cs-text)}
+html[data-cs-palette] .cs-muted{color:var(--cs-muted)}
+html[data-cs-palette] .cs-link{color:var(--cs-accent);text-decoration:underline}
+html[data-cs-palette] .cs-action{background:var(--cs-action);color:var(--cs-action-text);border:1px solid var(--cs-accent)}
+html[data-cs-palette] [data-cs-selector]{background:var(--cs-surface);color:var(--cs-text)}
+html[data-cs-palette] [data-cs-selector] :is(select,button){background:var(--cs-surface);color:var(--cs-text);border-color:var(--cs-accent)}
+[data-cs-selector] :focus-visible,.cs-action:focus-visible,.cs-link:focus-visible{outline:2px solid var(--cs-accent,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){[data-cs-selector] *{transition:none!important;animation:none!important}}

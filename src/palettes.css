@@ -1,0 +1,194 @@
+:root[data-cs-palette="neutral-light"] {
+  color-scheme: light;
+  --cs-canvas: #F5F8FA;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #E4EDF2;
+  --cs-text: #061327;
+  --cs-muted: #425466;
+  --cs-border: #B9CED7;
+  --cs-action: #095276;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #095276;
+}
+
+:root[data-cs-palette="neutral-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #20252C;
+  --cs-surface: #2B333D;
+  --cs-hero: #1A1D23;
+  --cs-text: #FFFFFF;
+  --cs-muted: #CBD5E1;
+  --cs-border: #687484;
+  --cs-action: #78B7C0;
+  --cs-action-text: #061327;
+  --cs-accent: #78B7C0;
+}
+
+:root[data-cs-palette="neutral-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #111316;
+  --cs-surface: #1A1D23;
+  --cs-hero: #20252C;
+  --cs-text: #FFFFFF;
+  --cs-muted: #B7C3CC;
+  --cs-border: #626C78;
+  --cs-action: #78B7C0;
+  --cs-action-text: #061327;
+  --cs-accent: #78B7C0;
+}
+
+:root[data-cs-palette="blue-light"] {
+  color-scheme: light;
+  --cs-canvas: #EDF4FF;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #DCE8FC;
+  --cs-text: #061327;
+  --cs-muted: #2D4B8B;
+  --cs-border: #A5B9D9;
+  --cs-action: #094196;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #083374;
+}
+
+:root[data-cs-palette="blue-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #083374;
+  --cs-surface: #1C2E62;
+  --cs-hero: #10264B;
+  --cs-text: #FFFFFF;
+  --cs-muted: #E0E9FF;
+  --cs-border: #8DB6FF;
+  --cs-action: #B8D1F5;
+  --cs-action-text: #061327;
+  --cs-accent: #B8D1F5;
+}
+
+:root[data-cs-palette="blue-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #061327;
+  --cs-surface: #10264B;
+  --cs-hero: #083374;
+  --cs-text: #FFFFFF;
+  --cs-muted: #BFCEE8;
+  --cs-border: #7898D0;
+  --cs-action: #094196;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #8DB6FF;
+}
+
+:root[data-cs-palette="teal-light"] {
+  color-scheme: light;
+  --cs-canvas: #E6F5F5;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #DCEBEF;
+  --cs-text: #011C2A;
+  --cs-muted: #095276;
+  --cs-border: #78B7C0;
+  --cs-action: #095276;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #095276;
+}
+
+:root[data-cs-palette="teal-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #023752;
+  --cs-surface: #095276;
+  --cs-hero: #011C2A;
+  --cs-text: #FFFFFF;
+  --cs-muted: #D0E9EC;
+  --cs-border: #78B7C0;
+  --cs-action: #39C0C1;
+  --cs-action-text: #011C2A;
+  --cs-accent: #5CE1E6;
+}
+
+:root[data-cs-palette="teal-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #011C2A;
+  --cs-surface: #023752;
+  --cs-hero: #095276;
+  --cs-text: #FFFFFF;
+  --cs-muted: #B2DCE0;
+  --cs-border: #78B7C0;
+  --cs-action: #39C0C1;
+  --cs-action-text: #011C2A;
+  --cs-accent: #5CE1E6;
+}
+
+:root[data-cs-palette="purple-light"] {
+  color-scheme: light;
+  --cs-canvas: #F4EDFF;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #E9DCFF;
+  --cs-text: #100424;
+  --cs-muted: #3A138D;
+  --cs-border: #B7A3D9;
+  --cs-action: #3A138D;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #3A138D;
+}
+
+:root[data-cs-palette="purple-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #3A138D;
+  --cs-surface: #240E49;
+  --cs-hero: #1F024C;
+  --cs-text: #FFFFFF;
+  --cs-muted: #E8DCFF;
+  --cs-border: #C2A0FF;
+  --cs-action: #DDC5FF;
+  --cs-action-text: #100424;
+  --cs-accent: #DDC5FF;
+}
+
+:root[data-cs-palette="purple-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #100424;
+  --cs-surface: #240E49;
+  --cs-hero: #1F024C;
+  --cs-text: #FFFFFF;
+  --cs-muted: #D8C9F5;
+  --cs-border: #A891D8;
+  --cs-action: #6E34C0;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #C2A0FF;
+}
+
+:root[data-cs-palette="indigo-light"] {
+  color-scheme: light;
+  --cs-canvas: #F0F1FA;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #E4E7F8;
+  --cs-text: #10152B;
+  --cs-muted: #2D4B8B;
+  --cs-border: #A5AED3;
+  --cs-action: #4F4EA8;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #1C2E62;
+}
+
+:root[data-cs-palette="indigo-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #1C2E62;
+  --cs-surface: #2D4B8B;
+  --cs-hero: #10152B;
+  --cs-text: #FFFFFF;
+  --cs-muted: #E1E5FF;
+  --cs-border: #BBC2FF;
+  --cs-action: #CCD2EF;
+  --cs-action-text: #10152B;
+  --cs-accent: #CCD2EF;
+}
+
+:root[data-cs-palette="indigo-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #10152B;
+  --cs-surface: #1C2E62;
+  --cs-hero: #2D4B8B;
+  --cs-text: #FFFFFF;
+  --cs-muted: #CED3F2;
+  --cs-border: #8996D0;
+  --cs-action: #4F4EA8;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #BBC2FF;
+}

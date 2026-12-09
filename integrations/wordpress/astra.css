@@ -1,0 +1,4 @@
+/* Staging-only adapter for Astra; explicit block backgrounds and widgets need an audit. */
+html[data-cs-palette] body,html[data-cs-palette] .site-content,html[data-cs-palette] .ast-separate-container{background:var(--cs-canvas);color:var(--cs-text)}
+html[data-cs-palette] .ast-primary-header-bar,html[data-cs-palette] .site-footer,html[data-cs-palette] .ast-separate-container .ast-article-post,html[data-cs-palette] .ast-separate-container .ast-article-single{background:var(--cs-surface);color:var(--cs-text)}
+/* Use explicit cs-* classes on new blocks. Do not recolor all links/headings within blocks with explicit backgrounds, images, logos, or embeds. */
