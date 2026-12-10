@@ -1,4 +1,23 @@
-/* Staging-only adapter for Astra; explicit block backgrounds and widgets need an audit. */
-html[data-cs-palette] body,html[data-cs-palette] .site-content,html[data-cs-palette] .ast-separate-container{background:var(--cs-canvas);color:var(--cs-text)}
-html[data-cs-palette] .ast-primary-header-bar,html[data-cs-palette] .site-footer,html[data-cs-palette] .ast-separate-container .ast-article-post,html[data-cs-palette] .ast-separate-container .ast-article-single{background:var(--cs-surface);color:var(--cs-text)}
-/* Use explicit cs-* classes on new blocks. Do not recolor all links/headings within blocks with explicit backgrounds, images, logos, or embeds. */
+/* Opt-in Astra adapter. Explicit block colors, media and embeds are not overridden. */
+html[data-cs-palette] {
+  --ast-global-color-0:var(--cs-accent);
+  --ast-global-color-1:var(--cs-accent);
+  --ast-global-color-2:var(--cs-text);
+  --ast-global-color-3:var(--cs-muted);
+  --ast-global-color-4:var(--cs-hero);
+  --ast-global-color-5:var(--cs-surface);
+  --ast-global-color-6:var(--cs-border);
+  --ast-global-color-7:var(--cs-text);
+  --ast-global-color-8:var(--cs-text);
+}
+html[data-cs-palette] :is(body,.site-content,.ast-separate-container){background:var(--cs-canvas);color:var(--cs-text)}
+html[data-cs-palette] :is(.ast-primary-header-bar,.ast-mobile-header-wrap .ast-primary-header-bar,.site-footer,.site-below-footer-wrap,.site-primary-footer-wrap,.ast-separate-container .ast-article-post,.ast-separate-container .ast-article-single,.ast-separate-container .widget,.main-header-menu .sub-menu,.ast-mobile-popup-inner){background:var(--cs-surface);color:var(--cs-text);border-color:var(--cs-border)}
+html[data-cs-palette] :is(.main-header-menu .menu-link,.ast-builder-menu-mobile .menu-link,.ast-footer-copyright,.site-title a){color:var(--cs-text)}
+html[data-cs-palette] :is(.main-header-menu .menu-link,.ast-builder-menu-mobile .menu-link):is(:hover,:focus-visible),html[data-cs-palette] .main-header-menu .current-menu-item > .menu-link{color:var(--cs-accent)}
+html[data-cs-palette] :is(.entry-title,.entry-title a,.widget-title){color:var(--cs-text)}
+html[data-cs-palette] .entry-content > :is(h1,h2,h3,h4,h5,h6):not(.has-text-color):not([style*="color:"]){color:var(--cs-text)}
+html[data-cs-palette] .entry-content > :is(p,ul,ol):not(.has-text-color):not(.has-background):not([style*="color:"]){color:var(--cs-text)}
+html[data-cs-palette] .entry-content > :is(p,ul,ol):not(.has-text-color):not(.has-background):not([style*="color:"]) a:not(.has-text-color):not([style*="color:"]){color:var(--cs-accent);text-decoration:underline}
+html[data-cs-palette] :is(.ast-search-box,.search-form) input[type="search"]{background:var(--cs-surface);color:var(--cs-text);border-color:var(--cs-border)}
+html[data-cs-palette] :is(.ast-search-box,.search-form) input[type="search"]::placeholder{color:var(--cs-muted)}
+html[data-cs-palette] :is(.main-header-menu a,.ast-builder-menu-mobile a,.search-form input):focus-visible{outline:2px solid var(--cs-accent);outline-offset:3px}
