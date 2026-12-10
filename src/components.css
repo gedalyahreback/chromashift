@@ -12,3 +12,18 @@ html[data-cs-palette] [data-cs-selector]{background:var(--cs-surface);color:var(
 html[data-cs-palette] [data-cs-selector] :is(select,button){background:var(--cs-surface);color:var(--cs-text);border-color:var(--cs-accent)}
 [data-cs-selector] :focus-visible,.cs-action:focus-visible,.cs-link:focus-visible{outline:2px solid var(--cs-accent,currentColor);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){[data-cs-selector] *{transition:none!important;animation:none!important}}
+
+/* Compact native disclosure; logical spacing works in RTL. */
+[data-cs-selector]{padding:.25rem}
+[data-cs-selector] details{position:relative;max-inline-size:100%}
+[data-cs-selector] summary{cursor:pointer;min-block-size:44px;display:flex;align-items:center;padding:.4rem .7rem;border:1px solid currentColor;border-radius:6px;list-style:none}
+[data-cs-selector] summary::after{content:"▾";margin-inline-start:.5rem}
+[data-cs-selector] .cs-panel{display:grid;gap:.5rem;padding:.75rem;background:var(--cs-surface,#fff);color:var(--cs-text,#0f172a);border:1px solid var(--cs-border,#777);border-radius:8px;inline-size:min(20rem,85vw);box-sizing:border-box}
+[data-cs-selector] .cs-options{display:flex;flex-wrap:wrap;gap:.35rem}
+[data-cs-selector] button[aria-pressed="true"]{outline:2px solid var(--cs-accent,#095276);outline-offset:1px;font-weight:700}
+[data-cs-family]::before{content:"";display:inline-block;inline-size:.8em;block-size:.8em;border-radius:50%;background:var(--cs-swatch);margin-inline-end:.35em;border:1px solid currentColor}
+[data-cs-family="neutral"]{--cs-swatch:#20252C}
+[data-cs-family="blue"]{--cs-swatch:#083374}
+[data-cs-family="teal"]{--cs-swatch:#023752}
+[data-cs-family="purple"]{--cs-swatch:#3A138D}
+[data-cs-family="indigo"]{--cs-swatch:#2D4B8B}
