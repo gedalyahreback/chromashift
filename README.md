@@ -1,5 +1,7 @@
 # ChromaShift 0.3.0
 
+**Brands Beyond Dark Mode**
+
 A dependency-free appearance selector with five families and four modes (Light, Sepia, Dim and Dark). Original styling is the default. Preferences stay in browser storage for this origin. The cycle button visits six favorites. All 20 presets are in the menu.
 
 ## Studio preview
