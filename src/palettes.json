@@ -59,6 +59,36 @@
       "accent": "#78B7C0"
     }
   },
+  "neutral-oled": {
+    "family": "neutral",
+    "brightness": "oled",
+    "tokens": {
+      "canvas": "#000000",
+      "surface": "#000000",
+      "hero": "#090909",
+      "text": "#FFFFFF",
+      "muted": "#B7C3CC",
+      "border": "#626C78",
+      "action": "#78B7C0",
+      "action-text": "#061327",
+      "accent": "#78B7C0"
+    }
+  },
+  "neutral-contrast": {
+    "family": "neutral",
+    "brightness": "contrast",
+    "tokens": {
+      "canvas": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "hero": "#F3F3F3",
+      "text": "#000000",
+      "muted": "#151515",
+      "border": "#000000",
+      "action": "#101010",
+      "action-text": "#FFFFFF",
+      "accent": "#101010"
+    }
+  },
   "blue-light": {
     "family": "blue",
     "brightness": "light",
@@ -117,6 +147,36 @@
       "action": "#094196",
       "action-text": "#FFFFFF",
       "accent": "#8DB6FF"
+    }
+  },
+  "blue-oled": {
+    "family": "blue",
+    "brightness": "oled",
+    "tokens": {
+      "canvas": "#000000",
+      "surface": "#000000",
+      "hero": "#090909",
+      "text": "#FFFFFF",
+      "muted": "#BFCEE8",
+      "border": "#7898D0",
+      "action": "#094196",
+      "action-text": "#FFFFFF",
+      "accent": "#8DB6FF"
+    }
+  },
+  "blue-contrast": {
+    "family": "blue",
+    "brightness": "contrast",
+    "tokens": {
+      "canvas": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "hero": "#F3F3F3",
+      "text": "#000000",
+      "muted": "#151515",
+      "border": "#000000",
+      "action": "#002E80",
+      "action-text": "#FFFFFF",
+      "accent": "#002E80"
     }
   },
   "teal-light": {
@@ -179,6 +239,36 @@
       "accent": "#5CE1E6"
     }
   },
+  "teal-oled": {
+    "family": "teal",
+    "brightness": "oled",
+    "tokens": {
+      "canvas": "#000000",
+      "surface": "#000000",
+      "hero": "#090909",
+      "text": "#FFFFFF",
+      "muted": "#B2DCE0",
+      "border": "#78B7C0",
+      "action": "#39C0C1",
+      "action-text": "#011C2A",
+      "accent": "#5CE1E6"
+    }
+  },
+  "teal-contrast": {
+    "family": "teal",
+    "brightness": "contrast",
+    "tokens": {
+      "canvas": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "hero": "#F3F3F3",
+      "text": "#000000",
+      "muted": "#151515",
+      "border": "#000000",
+      "action": "#004442",
+      "action-text": "#FFFFFF",
+      "accent": "#004442"
+    }
+  },
   "purple-light": {
     "family": "purple",
     "brightness": "light",
@@ -239,6 +329,36 @@
       "accent": "#C2A0FF"
     }
   },
+  "purple-oled": {
+    "family": "purple",
+    "brightness": "oled",
+    "tokens": {
+      "canvas": "#000000",
+      "surface": "#000000",
+      "hero": "#090909",
+      "text": "#FFFFFF",
+      "muted": "#D8C9F5",
+      "border": "#A891D8",
+      "action": "#6E34C0",
+      "action-text": "#FFFFFF",
+      "accent": "#C2A0FF"
+    }
+  },
+  "purple-contrast": {
+    "family": "purple",
+    "brightness": "contrast",
+    "tokens": {
+      "canvas": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "hero": "#F3F3F3",
+      "text": "#000000",
+      "muted": "#151515",
+      "border": "#000000",
+      "action": "#480085",
+      "action-text": "#FFFFFF",
+      "accent": "#480085"
+    }
+  },
   "indigo-light": {
     "family": "indigo",
     "brightness": "light",
@@ -297,6 +417,36 @@
       "action": "#4F4EA8",
       "action-text": "#FFFFFF",
       "accent": "#BBC2FF"
+    }
+  },
+  "indigo-oled": {
+    "family": "indigo",
+    "brightness": "oled",
+    "tokens": {
+      "canvas": "#000000",
+      "surface": "#000000",
+      "hero": "#090909",
+      "text": "#FFFFFF",
+      "muted": "#CED3F2",
+      "border": "#8996D0",
+      "action": "#4F4EA8",
+      "action-text": "#FFFFFF",
+      "accent": "#BBC2FF"
+    }
+  },
+  "indigo-contrast": {
+    "family": "indigo",
+    "brightness": "contrast",
+    "tokens": {
+      "canvas": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "hero": "#F3F3F3",
+      "text": "#000000",
+      "muted": "#151515",
+      "border": "#000000",
+      "action": "#292868",
+      "action-text": "#FFFFFF",
+      "accent": "#292868"
     }
   }
 }

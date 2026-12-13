@@ -1,7 +1,7 @@
-/* ChromaShift 0.3.0; load synchronously in head. */
+/* ChromaShift 0.4.0; load synchronously in head. */
 (function(){
 "use strict";
-const root=document.documentElement, all=["neutral-light", "neutral-sepia", "neutral-dim", "neutral-dark", "blue-light", "blue-sepia", "blue-dim", "blue-dark", "teal-light", "teal-sepia", "teal-dim", "teal-dark", "purple-light", "purple-sepia", "purple-dim", "purple-dark", "indigo-light", "indigo-sepia", "indigo-dim", "indigo-dark"];
+const root=document.documentElement, all=["neutral-light", "neutral-sepia", "neutral-dim", "neutral-dark", "neutral-oled", "neutral-contrast", "blue-light", "blue-sepia", "blue-dim", "blue-dark", "blue-oled", "blue-contrast", "teal-light", "teal-sepia", "teal-dim", "teal-dark", "teal-oled", "teal-contrast", "purple-light", "purple-sepia", "purple-dim", "purple-dark", "purple-oled", "purple-contrast", "indigo-light", "indigo-sepia", "indigo-dim", "indigo-dark", "indigo-oled", "indigo-contrast"];
 const modes=document.currentScript?.dataset.modes?.split(/\s+/);
 const subset=all.filter(id=>modes?.includes(id.split('-')[1]));
 const ids=subset.length?subset:all;

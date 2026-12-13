@@ -1,12 +1,12 @@
-# ChromaShift 0.3.0
+# ChromaShift 0.4.0
 
 **Brands Beyond Dark Mode**
 
-A dependency-free appearance selector with five families and four modes (Light, Sepia, Dim and Dark). Original styling is the default. Preferences stay in browser storage for this origin. The cycle button visits six favorites. All 20 presets are in the menu.
+A dependency-free appearance selector with five families and six modes (Light, Sepia, Dim, Dark, OLED Black and High Contrast). Original styling is the default. Preferences stay in browser storage for this origin. The cycle button visits six favorites. All 30 presets are in the menu.
 
 ## Studio preview
 
-Download [ChromaShift.html](ChromaShift.html) and open in a browser, or serve this directory with `python3 -m http.server 8000` and open /examples/. Choose a swatch to start editing. Export overrides for the four editable tokens and optional brand variables and load them after palettes.css. Edits are temporary. The two displayed ratios cover canvas text and button text only. Check other elements separately.
+Download [ChromaShift.html](ChromaShift.html) and open in a browser, or serve this directory with `python3 -m http.server 8000` and open /examples/. Choose a swatch to start editing. Export overrides for all nine palette tokens and optional brand variables and load them after palettes.css. Edits are temporary. The two displayed ratios cover canvas text and button text only. Check other elements separately.
 
 ![Studio with Teal Sepia selected](studio.png)
 
@@ -20,7 +20,7 @@ Run `npm run build:wordpress`, zip integrations/wordpress/chromashift/ and insta
 
 ## Verification
 
-Run npm test with Node 18+ for 200 preset text contrast checks and CSS parity. The standalone demo was smoke-tested in Chromium. WordPress runtime and theme compatibility still require staging tests.
+Run npm test with Node 18+ for 300 preset text contrast checks and CSS parity. The standalone demo was smoke-tested in Chromium. WordPress runtime and theme compatibility still require staging tests.
 
 ## Studio 0.3
 
@@ -29,3 +29,9 @@ Check the modes to offer, then export the head snippet. Use the data-modes attri
 Brand kit reads up to 12 files totaling 30 MB locally. PDF.js scans the first 30 pages for explicit hex values, RGB fills, embedded raster candidates (up to 10), font names and labeled typography. Review suggestions manually. No OCR, vector logo reconstruction or font file extraction. Upload PNG/JPEG/WebP and licensed WOFF/WOFF2/TTF/OTF files separately for preview. Reload to clear the kit. CSS export covers the selected palette only. Primary overrides the action pair. Map --secondary and --tertiary to your site's label and border rules. Images and fonts are preview only.
 
 Rebuild the offline copy with python3 scripts/studio.py from the repository root. Studio alone includes PDF.js 5.4.624 (Apache 2.0, vendor/LICENSE) with a toHex fallback. The visitor engine has no dependencies.
+
+## Studio 0.4
+
+OLED Black (oled) uses pure black canvas and surface colors. High Contrast (contrast) uses a white canvas and targets at least 7:1 for preset text pairs. Use these short IDs with data-modes.
+
+Fine-tune appearance adjusts temperature, saturation, contrast and monochrome (including a custom tint). Monochrome replaces temperature and saturation. The controls apply to the Studio sample and CSS export for the selected preset. Manual colors and brand overrides can bypass automatic contrast targets. Check those separately. Switching presets keeps adjustments but clears manual edits. The visitor selector offers the six modes without the Studio editing controls.

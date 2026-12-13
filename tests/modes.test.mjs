@@ -22,5 +22,10 @@ test('Light and Dark support system preferences',()=>{
  assert.equal(api.ids.length,10);
  api.set('system');
  assert.equal(api.get(),'system');
- assert.equal(load().ids.length,20);
+ assert.equal(load().ids.length,30);
+});
+test('OLED and High Contrast work as the only enabled modes',()=>{
+ const api=load('oled contrast');
+ assert.equal(api.ids.length,10);
+ for(const id of api.ids){api.cycle();assert.equal(api.get(),id)}
 });
