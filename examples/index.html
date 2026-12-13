@@ -38,19 +38,44 @@ blockquote{background:var(--cs-hero,#eee);margin:0;padding:22px;border-radius:12
 footer{margin:20px 0;flex-wrap:wrap}
 [data-cs-selector]{border-radius:12px;font-size:13px}
 @media(max-width:850px){section{grid-template-columns:1fr}aside{padding:18px}header{margin:18px 0}header small{font-size:9px}}
+#grid label{flex-direction:column;margin:0;cursor:pointer;gap:3px}
+input[type=checkbox]{accent-color:#245fbd;width:17px;height:17px}
+button:disabled{opacity:.24;cursor:default}
+#grid{margin-bottom:15px}
+#brand{margin:0 0 20px;padding:18px 24px;border-radius:16px;background:white;border:1px solid #dae1ec}
+#brand summary{color:#254895}
+#roles,#results,#chips{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#roles label{margin:0;font-size:14px}
+#brand input[type=file]{max-width:100%;margin:12px 0}
+#brand img,#logo{max-width:120px;max-height:52px;object-fit:contain}
+#results{max-height:230px;overflow:auto;overflow-wrap:anywhere}
+#results p{margin:4px;width:100%}
+#chips button{width:32px;height:32px;margin:8px 0}
+#modeExport{font-size:13px;margin-bottom:16px}
+#brand select{max-width:100%}
+#sample .story small{color:var(--secondary,var(--cs-muted,#465268))}
+blockquote{border-left:5px solid var(--tertiary,transparent)}
 </style>
 <body><main>
-<header><b><i class="logo"></i>ChromaShift <span style="font-weight:400">Studio</span></b><small>Preview / 0.2</small></header>
+<header><b><i class="logo"></i>ChromaShift <span style="font-weight:400">Studio</span></b><small>Preview / 0.3</small></header>
+<details open id="brand"><summary>Brand kit</summary>
+<label style="display:block">Import a brand book or assets · PDF, PNG, JPEG, WebP, WOFF2, WOFF, TTF, OTF<br>
+<input id="upload" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.woff2,.woff,.ttf,.otf"></label>
+<output id="status" aria-live="polite">Local preview · Primary button, secondary label, tertiary quote border.</output>
+<div id="results"></div><div id="chips"></div>
+<div id="roles"></div>
+</details>
 <section>
-<aside><h2>Appearance</h2>Choose a family and brightness.
+<aside><h2>Appearance</h2>Check modes to offer visitors. Pick a tile to preview.
 <div id="grid"></div>
+<button id="modeExport">Export enabled modes ↓</button>
 <details open><summary>Customize colors</summary>
 <div id="fields"></div><output id="score"></output>
 <p>Edits apply to this preview until you switch palettes or reload.</p>
 <button id="save">Export CSS ↓</button> <button id="undo">Reset edits</button>
 </details></aside>
 <article id="sample">
-<div class="row"><b>Field Notes</b><small id="current"></small></div>
+<div class="row"><b id="name">Field Notes</b><img id="logo" hidden alt="Selected logo"><small id="current"></small></div>
 <div class="story"><small>Design &nbsp; / &nbsp; 3 min read</small>
 <h1>What color is a quiet place?</h1>
 <p>Morning light, warm paper and a little ink. The colors we read by can change the way a page feels.</p>
@@ -64,8 +89,13 @@ const api=window.ChromaShift, $=id=>document.getElementById(id);
 const root=document.documentElement, sample=$('sample');
 const keys=['canvas','text','action','action-text'];
 const title=s=>s[0].toUpperCase()+s.slice(1);
+const enabled=()=>Array.from(document.querySelectorAll('#grid input:checked'),el=>el.value);
 for(const name of ['','Light','Sepia','Dim','Dark']){
- const el=document.createElement('small'); el.textContent=name; $('grid').append(el);
+ const el=document.createElement('small'); el.textContent=name; if(!name){$('grid').append(el);continue}
+ const label=document.createElement('label'),box=document.createElement('input');
+ box.type='checkbox';box.checked=true;box.value=name.toLowerCase();
+ box.onchange=()=>{if(!enabled().length)box.checked=true;filterModes()};
+ label.append(box,el);$('grid').append(label);
 }
 const probe=document.createElement('iframe');
 probe.hidden=true;document.body.append(probe);
@@ -93,18 +123,19 @@ function contrast(a,b){
  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 }
 function update(){
+ applyRoles();
  const a=contrast('canvas','text'),b=contrast('action','action-text');
  $('score').textContent='Text '+a.toFixed(2)+' : 1 · Button '+b.toFixed(2)+' : 1'+(Math.min(a,b)<4.5?' — Below 4.5 : 1':'');
 }
 function refresh(){
  const id=root.dataset.csPalette;
- sample.removeAttribute('style');
+ sample.removeAttribute("style");
  $('current').textContent=(id||'Original').replace('-',' / ');
  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
  $('fields').replaceChildren();
  $('save').disabled=$('undo').disabled=!id;
  $('score').textContent='Choose a palette to edit.';
- if(!id)return;
+ applyRoles();if(!id)return;
  for(const key of keys){
   const label=document.createElement('label'),input=document.createElement('input'),val=document.createElement('code');
   input.type='color';input.id=key;
@@ -117,10 +148,164 @@ function refresh(){
 }
 $('save').onclick=()=>{
  const id=root.dataset.csPalette;
- const content=':root[data-cs-palette="'+id+'"] {\n'+keys.map(k=>'  --cs-'+k+': '+$(k).value+';').join('\n')+'\n}';
+ const content=':root[data-cs-palette="'+id+'"] {\n'+keys.map(k=>'  --cs-'+k+': '+getComputedStyle(sample).getPropertyValue('--cs-'+k).trim()+';').join('\n')+roleCSS()+'\n}';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/css'}));a.download=id+'.css';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('undo').onclick=refresh;
+// STUDIO
+function filterModes(){
+ const modes=enabled();
+ const allowed=id=>id==='original'||(id==='system'?modes.includes('light')&&modes.includes('dark'):modes.includes(id.split('-')[1]));
+ for(const b of document.querySelectorAll('#grid button'))b.disabled=!allowed(b.dataset.id);
+ for(const o of document.querySelectorAll('[data-cs-selector] option'))o.hidden=o.disabled=!allowed(o.value);
+ if(!allowed(api.get()))api.set((api.get().split('-')[0]==='system'?'neutral':api.get().split('-')[0])+'-'+modes[0]);
+}
+$('modeExport').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['<script src="engine.js" data-modes="'+enabled().join(' ')+'"><'+'/script>'],{type:'text/plain'}));
+ a.download='chromashift-head.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+document.addEventListener('DOMContentLoaded',()=>{
+ filterModes();
+ document.querySelector('[data-cs-selector] button').addEventListener('click',e=>{
+  e.stopImmediatePropagation();
+  const list=api.ids.filter(id=>enabled().includes(id.split('-')[1]));
+  api.set(list[(list.indexOf(api.get())+1)%list.length]);
+ },true);
+});
+const roles=['primary','secondary','tertiary'];
+for(const [i,key] of roles.entries()){
+ const label=document.createElement('label'),box=document.createElement('input'),color=document.createElement('input');
+ box.type='checkbox';box.id=key+'On';color.type='color';color.id=key;
+ color.value=['#083374','#095276','#39c0c1'][i];
+ color.setAttribute('aria-label',key+' color');
+ label.append(box,title(key));$('roles').append(label,color);
+ box.onchange=refresh;
+ color.oninput=()=>{box.checked=true;refresh()};
+}
+function applyRoles(){
+ for(const k of roles){
+  if($(k+'On').checked)sample.style.setProperty('--'+k,$(k).value);
+  else sample.style.removeProperty('--'+k);
+ }
+ if($('primaryOn').checked){
+  const color=$('primary').value,ink=lum(color)>.179?'#000000':'#ffffff';
+  for(const [k,v] of [['action',color],['action-text',ink]]){
+   sample.style.setProperty('--cs-'+k,v);
+   if($(k)){$(k).value=v;$(k).disabled=true;$(k).previousSibling.textContent=v}
+  }
+ }
+}
+function roleCSS(){
+ return roles.filter(k=>$(k+'On').checked).map(k=>'\n  --'+k+': '+$(k).value+';').join('');
+}
+const target=document.createElement('select');
+target.setAttribute('aria-label','Assign imported color to');
+for(const k of roles)target.add(new Option('Assign swatch to '+k,k));
+$('roles').append(target);
+const seen=new Set();
+function swatch(hex){
+ hex=hex.toLowerCase();
+ if(seen.has(hex)||seen.size>=40)return;
+ seen.add(hex);
+ const b=document.createElement('button');b.style.background=hex;b.title=hex;b.setAttribute('aria-label',hex);
+ b.onclick=()=>{const k=target.value;$(k).value=hex;$(k+'On').checked=true;refresh()};
+ $('chips').append(b);
+}
+function note(text){
+ const p=document.createElement('p');p.textContent=text;$('results').append(p);
+}
+function asset(canvas,label){
+ const b=document.createElement('button'),img=document.createElement('img');
+ img.src=canvas.toDataURL();img.alt=label;b.append(img,' Use as logo');
+ b.onclick=()=>{$('logo').src=img.src;$('logo').hidden=false;$('name').hidden=true};
+ $('results').append(b);
+ const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,counts=new Map();
+ for(let i=0;i<data.length;i+=16){
+  if(data[i+3]<200)continue;
+  const hex='#'+[...data.slice(i,i+3)].map(n=>n.toString(16).padStart(2,'0')).join('');
+  counts.set(hex,(counts.get(hex)||0)+1);
+ }
+ for(const [hex] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5))swatch(hex);
+}
+function canvasFor(w,h){
+ const c=document.createElement('canvas'),scale=Math.min(1,800/Math.max(w,h));
+ c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));return c;
+}
+let pdfLibrary;
+async function loadPDF(){
+ if(pdfLibrary)return pdfLibrary;
+ const lib=await import('../vendor/pdf.min.mjs');
+ lib.GlobalWorkerOptions.workerSrc='../vendor/pdf.worker.min.mjs';
+ return pdfLibrary=lib;
+}
+async function book(file){
+ const lib=await loadPDF();
+ const task=lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,enableXfa:false,maxImageSize:12000000,useSystemFonts:false});
+ try{
+ const pdf=await task.promise,fonts=new Set(),specs=new Set();
+ let images=0;
+ for(let n=1;n<=Math.min(30,pdf.numPages);n++){
+  $('status').textContent='Reading page '+n+' of '+pdf.numPages;
+  const page=await pdf.getPage(n),ops=await page.getOperatorList();
+  const text=(await page.getTextContent()).items.map(i=>i.str||'').join(' ');
+  for(const hex of text.match(/#[a-f0-9]{6}\b/gi)||[])swatch(hex);
+  for(const spec of text.match(/(?:heading|body|font|typeface|typography|headline)s?\s*[:–-]\s*[^#\n]{1,55}/gi)||[])specs.add(spec);
+  for(let i=0;i<ops.fnArray.length;i++){
+   const op=ops.fnArray[i],args=ops.argsArray[i];
+   if(op===lib.OPS.setFont&&page.commonObjs.has(args[0])){
+    const f=page.commonObjs.get(args[0]);
+    if(f.name)fonts.add(f.name.replace(/^[A-Z]{6}\+/,''));
+   }
+   if([lib.OPS.setFillRGBColor,lib.OPS.setStrokeRGBColor].includes(op)&&/^#[\da-f]{6}$/i.test(args[0]))swatch(args[0]);
+   if(images>=10||![lib.OPS.paintImageXObject,lib.OPS.paintInlineImageXObject].includes(op))continue;
+   const obj=typeof args[0]==='string'?await new Promise(resolve=>(args[0].startsWith('g_')?page.commonObjs:page.objs).get(args[0],resolve)):args[0];
+   if(!obj||!obj.width||obj.width*obj.height>12000000)continue;
+   const c=canvasFor(obj.width,obj.height),ctx=c.getContext('2d');
+   if(obj.bitmap)ctx.drawImage(obj.bitmap,0,0,c.width,c.height);
+   else if(obj.data&&[2,3].includes(obj.kind)){
+    const pixels=new ImageData(obj.width,obj.height);
+    if(obj.kind===3)pixels.data.set(obj.data);
+    else for(let a=0,j=0;a<obj.data.length;a+=3,j+=4){
+     pixels.data[j]=obj.data[a];pixels.data[j+1]=obj.data[a+1];pixels.data[j+2]=obj.data[a+2];pixels.data[j+3]=255;
+    }
+    const bitmap=await createImageBitmap(pixels);ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
+   }else continue;
+   asset(c,'Page '+n);images++;
+  }
+  page.cleanup();
+ }
+ note('PDF fonts · '+([...fonts].slice(0,20).join(', ')||'No names detected'));
+ for(const spec of [...specs].slice(0,8))note(spec);
+ note('Read '+Math.min(30,pdf.numPages)+' of '+pdf.numPages+' pages. '+images+' raster candidates. Supply vector logos as PNG and fonts as separate files.');
+ }finally{await task.destroy()}
+}
+let fontCount=0;
+$('upload').onchange=async e=>{
+ const files=Array.from(e.target.files);
+ if(files.length>12||files.reduce((sum,f)=>sum+f.size,0)>30000000){$('status').textContent='Choose up to 12 files totaling 30 MB.';return}
+ e.target.disabled=true;
+ let errors=0;
+ for(const f of files){
+  try{
+   if(/\.pdf$/i.test(f.name))await book(f);
+   else if(/\.(png|jpe?g|webp)$/i.test(f.name)){
+    const img=await createImageBitmap(f),c=canvasFor(img.width,img.height);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();asset(c,f.name);
+   }else if(/\.(woff2?|ttf|otf)$/i.test(f.name)){
+    const family='BrandFont'+(++fontCount),face=new FontFace(family,await f.arrayBuffer());
+    document.fonts.add(await face.load());
+    for(const dest of ['h1','.story p']){
+     const b=document.createElement('button');b.textContent=f.name+' · '+(dest==='h1'?'Heading':'Body');
+     b.onclick=()=>sample.querySelector(dest).style.fontFamily=family;
+     $('results').append(b);
+    }
+   }else throw Error();
+  }catch(err){console.warn(err.message,err.details);errors++;note('Could not read '+f.name)}
+ }
+ $('status').textContent=(files.length-errors)+' files read · '+seen.size+' color candidates · '+errors+' errors';
+ e.target.disabled=false;e.target.value='';
+};
 document.addEventListener('chromashift:change',refresh);
 refresh();
 </script></body></html>
