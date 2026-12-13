@@ -1,14 +1,14 @@
-# ChromaShift 0.4.0
+# ChromaShift 0.4.1
 
 **Brands Beyond Dark Mode**
 
-A dependency-free appearance selector with five families and six modes (Light, Sepia, Dim, Dark, OLED Black and High Contrast). Original styling is the default. Preferences stay in browser storage for this origin. The cycle button visits six favorites. All 30 presets are in the menu.
+A dependency-free appearance selector with five families and six modes (Light, Sepia, Dim, Dark, OLED Black and High Contrast). Original styling is the default. Preferences stay in browser storage for this origin. Without a priority list the engine retains its six favorites. All 30 presets are in the menu.
 
 ## Studio preview
 
 Download [ChromaShift.html](ChromaShift.html) and open in a browser, or serve this directory with `python3 -m http.server 8000` and open /examples/. Choose a swatch to start editing. Export overrides for all nine palette tokens and optional brand variables and load them after palettes.css. Edits are temporary. The two displayed ratios cover canvas text and button text only. Check other elements separately.
 
-![Studio with Teal Sepia selected](studio.png)
+![Studio with Dark Teal selected](studio.png)
 
 ## Integrate
 
@@ -35,3 +35,7 @@ Rebuild the offline copy with python3 scripts/studio.py from the repository root
 OLED Black (oled) uses pure black canvas and surface colors. High Contrast (contrast) uses a white canvas and targets at least 7:1 for preset text pairs. Use these short IDs with data-modes.
 
 Fine-tune appearance adjusts temperature, saturation, contrast and monochrome (including a custom tint). Monochrome replaces temperature and saturation. The controls apply to the Studio sample and CSS export for the selected preset. Manual colors and brand overrides can bypass automatic contrast targets. Check those separately. Switching presets keeps adjustments but clears manual edits. The visitor selector offers the six modes without the Studio editing controls.
+
+## Priority colors
+
+Studio starts with Purple → Blue → Dark Teal. Check families and use the up arrows to set the cycle order. Unchecked families remain selectable. Export modes and rotation to include `data-priority="purple blue teal"` on the engine script. Cycling retains the active mode. The existing teal IDs remain compatible with saved preferences. The brand role swatches are independent optional overrides.

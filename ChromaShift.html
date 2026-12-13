@@ -406,14 +406,29 @@ html[data-cs-palette] [data-cs-selector] :is(select,button){background:var(--cs-
 [data-cs-selector] :focus-visible,.cs-action:focus-visible,.cs-link:focus-visible{outline:2px solid var(--cs-accent,currentColor);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){[data-cs-selector] *{transition:none!important;animation:none!important}}
 </style>
-<script>/* ChromaShift 0.4.0; load synchronously in head. */
+<script>/* ChromaShift 0.4.1; load synchronously in head. */
 (function(){
 "use strict";
-const root=document.documentElement, all=["neutral-light", "neutral-sepia", "neutral-dim", "neutral-dark", "neutral-oled", "neutral-contrast", "blue-light", "blue-sepia", "blue-dim", "blue-dark", "blue-oled", "blue-contrast", "teal-light", "teal-sepia", "teal-dim", "teal-dark", "teal-oled", "teal-contrast", "purple-light", "purple-sepia", "purple-dim", "purple-dark", "purple-oled", "purple-contrast", "indigo-light", "indigo-sepia", "indigo-dim", "indigo-dark", "indigo-oled", "indigo-contrast"];
+const root=document.documentElement;
+const families=['purple','blue','teal','indigo','neutral'];
+const priority=[...new Set((document.currentScript?.dataset.priority||'').split(/\s+/).filter(f=>families.includes(f)))];
+const ordered=[...new Set([...priority,...families])];
+const all=ordered.flatMap(f=>['contrast','light','sepia','dim','dark','oled'].map(m=>f+'-'+m));
 const modes=document.currentScript?.dataset.modes?.split(/\s+/);
 const subset=all.filter(id=>modes?.includes(id.split('-')[1]));
 const ids=subset.length?subset:all;
 const system=ids.includes('neutral-light')&&ids.includes('neutral-dark');
+function cycle(){
+ if(priority.length){
+  const [family,current]=apply().split('-');
+  const mode=ids.includes('purple-'+current)?current:ids.includes('purple-dark')?'dark':ids[0].split('-')[1];
+  const next=priority[(priority.indexOf(family)+1)%priority.length];
+  set(next+'-'+mode);
+  return;
+ }
+ const list=order.length>1?order:ids;
+ set(list[(list.indexOf(choice)+1)%list.length]);
+}
 const order=["neutral-light","neutral-dark","blue-dark","teal-dark","purple-dark","indigo-dark"].filter(id=>ids.includes(id)), key="chromashift.preference.v1", media=matchMedia("(prefers-color-scheme: dark)");
 const valid=v=>v==="original"||(system&&v==="system")||ids.includes(v);
 function read(){try{return localStorage.getItem(key)}catch{return null}}
@@ -422,7 +437,7 @@ function apply(){const active=choice==="system"?(media.matches?"neutral-dark":"n
 function notify(){document.dispatchEvent(new CustomEvent("chromashift:change",{detail:{choice,active:apply()}}))}
 function set(v){if(!valid(v))throw new RangeError("Unknown palette");choice=v;try{localStorage.setItem(key,v)}catch{}notify()}
 apply();
-window.ChromaShift=Object.freeze({system,ids:Object.freeze(ids),get:()=>choice,set,cycle:()=>{const list=order.length>1?order:ids;set(list[(list.indexOf(choice)+1)%list.length])},reset:()=>set("original")});
+window.ChromaShift=Object.freeze({system,ids:Object.freeze(ids),get:()=>choice,set,cycle,reset:()=>set("original")});
 media.addEventListener("change",()=>{if(choice==="system")notify()});
 window.addEventListener("storage",e=>{if(e.key===key||e.key===null){const next=read();choice=valid(next)?next:"original";notify()}});
 })();
@@ -433,7 +448,7 @@ function init(){const api=window.ChromaShift;if(!api)return;
 document.querySelectorAll("[data-cs-selector]").forEach(el=>{if(el.dataset.csReady)return;el.dataset.csReady="true";
 const label=document.createElement("label");label.textContent="Appearance ";
 const select=document.createElement("select");
-for(const [v,t] of [["original","Original website"],["system","System light/dark"],...api.ids.map(id=>[id,id.split("-").map(s=>s==='oled'?'OLED Black':s==='contrast'?'High Contrast':s[0].toUpperCase()+s.slice(1)).join(" · ")])]){if(v==='system'&&!api.system)continue;const opt=document.createElement("option");opt.value=v;opt.textContent=t;select.append(opt)}label.append(select);
+for(const [v,t] of [["original","Original website"],["system","System light/dark"],...api.ids.map(id=>[id,id.split("-").map(s=>s==='teal'?'Dark Teal':s==='oled'?'OLED Black':s==='contrast'?'High Contrast':s[0].toUpperCase()+s.slice(1)).join(" · ")])]){if(v==='system'&&!api.system)continue;const opt=document.createElement("option");opt.value=v;opt.textContent=t;select.append(opt)}label.append(select);
 const cycle=document.createElement("button");cycle.type="button";cycle.textContent="Cycle palette";
 const reset=document.createElement("button");reset.type="button";reset.textContent="Restore original";
 const live=document.createElement("span");live.className="cs-sr-only";live.setAttribute("role","status");
@@ -506,9 +521,17 @@ blockquote{border-left:5px solid var(--tertiary,transparent)}
  #grid button{padding:0;height:34px}
  aside{padding:12px}
 }
+#priority{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin:12px 0}
+#priority div{display:flex;align-items:center;justify-content:space-between;background:#f1f4fa;border-radius:8px;padding:3px 6px}
+#priority label{margin:0;gap:5px;cursor:pointer;font-size:13px}
+#priority i{width:14px;height:14px;border-radius:50%}
+#priority button{padding:2px 8px}
+#rotation{font-size:14px}
+#rotation summary{font-size:15px}
+#grid span{line-height:1.15}
 </style>
 <body><main>
-<header><div><b><i class="logo"></i>ChromaShift <span style="font-weight:400">Studio</span></b><div style="margin:4px 0 0 40px;font:600 14px/1.4 Arial,sans-serif;letter-spacing:0;color:#4759a4">Brands Beyond Dark Mode</div></div><small>Preview / 0.4</small></header>
+<header><div><b><i class="logo"></i>ChromaShift <span style="font-weight:400">Studio</span></b><div style="margin:4px 0 0 40px;font:600 14px/1.4 Arial,sans-serif;letter-spacing:0;color:#4759a4">Brands Beyond Dark Mode</div></div><small>Preview / 0.4.1</small></header>
 <details open id="brand"><summary>Brand kit</summary>
 <label style="display:block">Import a brand book or assets · PDF, PNG, JPEG, WebP, WOFF2, WOFF, TTF, OTF<br>
 <input id="upload" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.woff2,.woff,.ttf,.otf"></label>
@@ -519,7 +542,10 @@ blockquote{border-left:5px solid var(--tertiary,transparent)}
 <section>
 <aside><h2>Appearance</h2>Check modes to offer visitors. Pick a tile to preview.
 <div id="grid"></div>
-<button id="modeExport">Export enabled modes ↓</button>
+<details open id="rotation"><summary>Priority colors</summary>
+Check families to cycle through. Move them up to set the order.
+<div id="priority"></div></details>
+<button id="modeExport">Export modes &amp; rotation ↓</button>
 <details open id="tuning"><summary>Fine-tune appearance</summary>
 <label>Temperature<select id="temp"><option>Cool</option><option selected>Neutral</option><option>Warm</option></select></label>
 <label>Saturation<select id="sat"><option>Muted</option><option selected>Standard</option><option>Vivid</option></select></label>
@@ -550,13 +576,40 @@ const keys=['canvas','text','action','action-text'];
 const title=s=>s[0].toUpperCase()+s.slice(1);
 const modeName=m=>m==='oled'?'OLED Black':m==='contrast'?'High Contrast':title(m);
 const enabled=()=>Array.from(document.querySelectorAll('#grid input:checked'),el=>el.value);
-for(const name of ['','Light','Sepia','Dim','Dark','OLED Black','High Contrast']){
+for(const name of ['','High Contrast','Light','Sepia','Dim','Dark','OLED Black']){
  const el=document.createElement('small'); el.textContent=name; if(!name){$('grid').append(el);continue}
  const label=document.createElement('label'),box=document.createElement('input');
  box.type='checkbox';box.checked=true;box.value=name==='OLED Black'?'oled':name==='High Contrast'?'contrast':name.toLowerCase();
  box.onchange=()=>{if(!enabled().length)box.checked=true;filterModes()};
  label.append(box,el);$('grid').append(label);
 }
+const families=['purple','blue','teal','indigo','neutral'];
+const familyName=f=>f==='teal'?'Dark Teal':title(f);
+const priorities=()=>Array.from(document.querySelectorAll('#priority input:checked'),b=>b.value);
+function syncOrder(){
+ const order=[...new Set([...priorities(),...families])];
+ for(const f of order)for(const node of document.querySelectorAll('#grid [data-family="'+f+'"]'))$('grid').append(node);
+ const menu=document.querySelector('[data-cs-selector] select');
+ if(menu){
+  for(const f of order)for(const o of [...menu.options])if(o.value.startsWith(f+'-'))menu.append(o);
+  menu.value=api.get();
+ }
+ const rows=[...$('priority').children];
+ rows.forEach((row,i)=>{
+  row.querySelector('button').disabled=i===0;
+  row.querySelector('input').disabled=row.querySelector('input').checked&&priorities().length===1;
+ });
+}
+for(const [i,f] of families.entries()){
+ const row=document.createElement('div'),box=document.createElement('input'),label=document.createElement('label'),up=document.createElement('button');
+ box.type='checkbox';box.value=f;box.checked=i<3;box.onchange=syncOrder;
+ const dot=document.createElement('i');dot.style.background=['#761dc0','#0049b8','#011c2a','#4f4ea8','#616975'][i];
+ label.append(box,dot,familyName(f));
+ up.textContent='↑';up.title='Move '+familyName(f)+' up';up.setAttribute('aria-label',up.title);
+ up.onclick=()=>{if(row.previousElementSibling)row.previousElementSibling.before(row);syncOrder()};
+ row.append(label,up);$('priority').append(row);
+}
+
 const probe=document.createElement('iframe');
 probe.hidden=true;document.body.append(probe);
 const doc=probe.contentDocument;
@@ -565,11 +618,11 @@ css.textContent=Array.from(document.styleSheets[0].cssRules,r=>r.cssText).join('
 doc.head.append(css);
 for(const id of api.ids){
  const [family,mode]=id.split('-');
- if(mode==='light') $('grid').append(title(family));
+ if(mode==='contrast'){const tag=document.createElement('span');tag.dataset.family=family;tag.textContent=familyName(family);$('grid').append(tag)}
  doc.documentElement.dataset.csPalette=id;
  const get=k=>doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--cs-'+k).trim();
  const b=document.createElement('button');
- b.title=title(family)+' '+modeName(mode); b.setAttribute('aria-label',b.title);
+ b.dataset.family=family;b.title=familyName(family)+' '+modeName(mode); b.setAttribute('aria-label',b.title);
  b.dataset.id=id;b.style.background='linear-gradient(135deg,'+get('canvas')+' 55%,'+get('action')+' 55%)';
  b.onclick=()=>api.set(id);$('grid').append(b);
 }
@@ -631,7 +684,7 @@ $('defaults').onclick=()=>{
 function refresh(){
  const id=root.dataset.csPalette;
  sample.removeAttribute("style");
- $('current').textContent=id?id.split('-')[0]+' / '+modeName(id.split('-')[1]):'Original';
+ $('current').textContent=id?familyName(id.split('-')[0])+' / '+modeName(id.split('-')[1]):'Original';
  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
  $('fields').replaceChildren();
  $('save').disabled=$('undo').disabled=!id;
@@ -667,22 +720,23 @@ function filterModes(){
 }
 $('modeExport').onclick=()=>{
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['<script src="engine.js" data-modes="'+enabled().join(' ')+'"><'+'/script>'],{type:'text/plain'}));
+ a.href=URL.createObjectURL(new Blob(['<script src="engine.js" data-modes="'+enabled().join(' ')+'" data-priority="'+priorities().join(' ')+'"><'+'/script>'],{type:'text/plain'}));
  a.download='chromashift-head.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 document.addEventListener('DOMContentLoaded',()=>{
- filterModes();
+ filterModes();syncOrder();
  document.querySelector('[data-cs-selector] button').addEventListener('click',e=>{
   e.stopImmediatePropagation();
-  const list=api.ids.filter(id=>enabled().includes(id.split('-')[1]));
-  api.set(list[(list.indexOf(api.get())+1)%list.length]);
+  const list=priorities(),[family,mode]=(root.dataset.csPalette||'').split('-');
+  const next=list[(list.indexOf(family)+1)%list.length];
+  api.set(next+'-'+(mode||(enabled().includes('dark')?'dark':enabled()[0])));
  },true);
 });
 const roles=['primary','secondary','tertiary'];
 for(const [i,key] of roles.entries()){
  const label=document.createElement('label'),box=document.createElement('input'),color=document.createElement('input');
  box.type='checkbox';box.id=key+'On';color.type='color';color.id=key;
- color.value=['#083374','#095276','#39c0c1'][i];
+ color.value=['#761dc0','#0049b8','#011c2a'][i];
  color.setAttribute('aria-label',key+' color');
  label.append(box,title(key));$('roles').append(label,color);
  box.onchange=refresh;

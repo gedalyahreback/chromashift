@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const src=readFileSync(new URL('../src/engine.js',import.meta.url),'utf8');
-function load(modes){
+function load(modes,priority){
  const window={addEventListener(){}};
- const document={documentElement:{removeAttribute(){},setAttribute(){}},currentScript:{dataset:{modes}},dispatchEvent(){}};
+ const document={documentElement:{removeAttribute(){},setAttribute(){}},currentScript:{dataset:{modes,priority}},dispatchEvent(){}};
  runInNewContext(src,{window,document,CustomEvent:class{},matchMedia:()=>({addEventListener(){}}),localStorage:{getItem:()=> 'blue-dark'}});
  return window.ChromaShift;
 }
@@ -28,4 +28,11 @@ test('OLED and High Contrast work as the only enabled modes',()=>{
  const api=load('oled contrast');
  assert.equal(api.ids.length,10);
  for(const id of api.ids){api.cycle();assert.equal(api.get(),id)}
+});
+test('custom priorities preserve the active mode and skip unselected families',()=>{
+ const api=load('contrast sepia','blue purple teal');
+ api.set('teal-contrast');
+ for(const f of ['blue','purple','teal']){
+  api.cycle();assert.equal(api.get(),f+'-contrast');
+ }
 });
