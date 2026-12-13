@@ -1,8 +1,8 @@
-# ChromaShift 0.4.1
+# ChromaShift 0.5.0
 
 **Brands Beyond Dark Mode**
 
-A dependency-free appearance selector with five families and six modes (Light, Sepia, Dim, Dark, OLED Black and High Contrast). Original styling is the default. Preferences stay in browser storage for this origin. Without a priority list the engine retains its six favorites. All 30 presets are in the menu.
+A dependency-free appearance selector with five families and six modes (Light, Sepia, Dim, Dark, OLED Black and High Contrast). Original styling is the default. Preferences stay in browser storage for this origin. Without a priority list the engine cycles through the available presets. All 30 presets are in the menu.
 
 ## Studio preview
 
@@ -39,3 +39,25 @@ Fine-tune appearance adjusts temperature, saturation, contrast and monochrome (i
 ## Priority colors
 
 Studio starts with Purple → Blue → Dark Teal. Check families and use the up arrows to set the cycle order. Unchecked families remain selectable. Export modes and rotation to include `data-priority="purple blue teal"` on the engine script. Cycling retains the active mode. The existing teal IDs remain compatible with saved preferences. The brand role swatches are independent optional overrides.
+
+## Studio 0.5 experiments
+
+The three clockwise sectors show preset canvas, action and text colors. Use Palette availability to limit visitor choices or configure a weighted two-arm or multi-arm palette test. Use a unique ID for each test and keep weights fixed during a run. Export visitor settings replaces the engine script tag. CSS overrides are exported separately. The original style remains selectable.
+
+![Example three-arm test](experiment.png)
+
+The runtime emits local DOM events only. It does not contact an analytics service. Integrate after consent and eligibility checks, registering the listener before starting. If the browser has a saved preference or storage is unavailable, assignment is skipped. Call exposure only once the assigned content is on screen. A hidden tab needs another call when visible. Hook conversion into a confirmed success callback. Deduplicate repeated conversions in your integration.
+
+```js
+document.addEventListener('chromashift:experiment', event => {
+  // event.detail carries type, experiment, variant, active and optional goal.
+  // Connect a consent-aware analytics adapter here.
+});
+const assignment = ChromaShift.start();
+// After the tested UI renders and becomes visible:
+if (assignment) ChromaShift.exposure();
+// Inside the successful submission handler:
+// ChromaShift.convert('contact_submitted');
+```
+
+Assignment is stored per browser and origin for a given test configuration. Manual preference changes supersede the assignment on future page loads. Consider preference changes and cross-page attribution when analyzing results. No experiment dashboard, automatic vendor sync or significance calculation is included.
