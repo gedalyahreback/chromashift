@@ -11,6 +11,19 @@
   --cs-accent: #095276;
 }
 
+:root[data-cs-palette="neutral-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #EBD9BA;
+  --cs-surface: #FBF0DC;
+  --cs-hero: #E7D3AF;
+  --cs-text: #352515;
+  --cs-muted: #634A32;
+  --cs-border: #B49A78;
+  --cs-action: #70421D;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #70421D;
+}
+
 :root[data-cs-palette="neutral-dim"] {
   color-scheme: dark;
   --cs-canvas: #20252C;
@@ -46,6 +59,19 @@
   --cs-muted: #2D4B8B;
   --cs-border: #A5B9D9;
   --cs-action: #094196;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #083374;
+}
+
+:root[data-cs-palette="blue-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #E7DAC4;
+  --cs-surface: #FCF2E2;
+  --cs-hero: #E0D3BB;
+  --cs-text: #252939;
+  --cs-muted: #364970;
+  --cs-border: #B49A78;
+  --cs-action: #083374;
   --cs-action-text: #FFFFFF;
   --cs-accent: #083374;
 }
@@ -89,6 +115,19 @@
   --cs-accent: #095276;
 }
 
+:root[data-cs-palette="teal-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #E6DCC0;
+  --cs-surface: #F9F2DC;
+  --cs-hero: #DFD6B8;
+  --cs-text: #17332E;
+  --cs-muted: #24524F;
+  --cs-border: #B49A78;
+  --cs-action: #064F53;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #064F53;
+}
+
 :root[data-cs-palette="teal-dim"] {
   color-scheme: dark;
   --cs-canvas: #023752;
@@ -128,6 +167,19 @@
   --cs-accent: #3A138D;
 }
 
+:root[data-cs-palette="purple-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #EED7BF;
+  --cs-surface: #FFF0DD;
+  --cs-hero: #EAD0B6;
+  --cs-text: #382237;
+  --cs-muted: #603857;
+  --cs-border: #B49A78;
+  --cs-action: #531C79;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #531C79;
+}
+
 :root[data-cs-palette="purple-dim"] {
   color-scheme: dark;
   --cs-canvas: #3A138D;
@@ -165,6 +217,19 @@
   --cs-action: #4F4EA8;
   --cs-action-text: #FFFFFF;
   --cs-accent: #1C2E62;
+}
+
+:root[data-cs-palette="indigo-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #E9D9C7;
+  --cs-surface: #FCF0DF;
+  --cs-hero: #E3D1BE;
+  --cs-text: #28223C;
+  --cs-muted: #463C62;
+  --cs-border: #B49A78;
+  --cs-action: #37347C;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #37347C;
 }
 
 :root[data-cs-palette="indigo-dim"] {

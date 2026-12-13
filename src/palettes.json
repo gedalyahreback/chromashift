@@ -14,6 +14,21 @@
       "accent": "#095276"
     }
   },
+  "neutral-sepia": {
+    "family": "neutral",
+    "brightness": "sepia",
+    "tokens": {
+      "canvas": "#EBD9BA",
+      "surface": "#FBF0DC",
+      "hero": "#E7D3AF",
+      "text": "#352515",
+      "muted": "#634A32",
+      "border": "#B49A78",
+      "action": "#70421D",
+      "action-text": "#FFFFFF",
+      "accent": "#70421D"
+    }
+  },
   "neutral-dim": {
     "family": "neutral",
     "brightness": "dim",
@@ -55,6 +70,21 @@
       "muted": "#2D4B8B",
       "border": "#A5B9D9",
       "action": "#094196",
+      "action-text": "#FFFFFF",
+      "accent": "#083374"
+    }
+  },
+  "blue-sepia": {
+    "family": "blue",
+    "brightness": "sepia",
+    "tokens": {
+      "canvas": "#E7DAC4",
+      "surface": "#FCF2E2",
+      "hero": "#E0D3BB",
+      "text": "#252939",
+      "muted": "#364970",
+      "border": "#B49A78",
+      "action": "#083374",
       "action-text": "#FFFFFF",
       "accent": "#083374"
     }
@@ -104,6 +134,21 @@
       "accent": "#095276"
     }
   },
+  "teal-sepia": {
+    "family": "teal",
+    "brightness": "sepia",
+    "tokens": {
+      "canvas": "#E6DCC0",
+      "surface": "#F9F2DC",
+      "hero": "#DFD6B8",
+      "text": "#17332E",
+      "muted": "#24524F",
+      "border": "#B49A78",
+      "action": "#064F53",
+      "action-text": "#FFFFFF",
+      "accent": "#064F53"
+    }
+  },
   "teal-dim": {
     "family": "teal",
     "brightness": "dim",
@@ -149,6 +194,21 @@
       "accent": "#3A138D"
     }
   },
+  "purple-sepia": {
+    "family": "purple",
+    "brightness": "sepia",
+    "tokens": {
+      "canvas": "#EED7BF",
+      "surface": "#FFF0DD",
+      "hero": "#EAD0B6",
+      "text": "#382237",
+      "muted": "#603857",
+      "border": "#B49A78",
+      "action": "#531C79",
+      "action-text": "#FFFFFF",
+      "accent": "#531C79"
+    }
+  },
   "purple-dim": {
     "family": "purple",
     "brightness": "dim",
@@ -192,6 +252,21 @@
       "action": "#4F4EA8",
       "action-text": "#FFFFFF",
       "accent": "#1C2E62"
+    }
+  },
+  "indigo-sepia": {
+    "family": "indigo",
+    "brightness": "sepia",
+    "tokens": {
+      "canvas": "#E9D9C7",
+      "surface": "#FCF0DF",
+      "hero": "#E3D1BE",
+      "text": "#28223C",
+      "muted": "#463C62",
+      "border": "#B49A78",
+      "action": "#37347C",
+      "action-text": "#FFFFFF",
+      "accent": "#37347C"
     }
   },
   "indigo-dim": {

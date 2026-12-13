@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChromaShift Studio</title>
+<style>:root[data-cs-palette="neutral-light"] {
+  color-scheme: light;
+  --cs-canvas: #F5F8FA;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #E4EDF2;
+  --cs-text: #061327;
+  --cs-muted: #425466;
+  --cs-border: #B9CED7;
+  --cs-action: #095276;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #095276;
+}
+
+:root[data-cs-palette="neutral-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #EBD9BA;
+  --cs-surface: #FBF0DC;
+  --cs-hero: #E7D3AF;
+  --cs-text: #352515;
+  --cs-muted: #634A32;
+  --cs-border: #B49A78;
+  --cs-action: #70421D;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #70421D;
+}
+
+:root[data-cs-palette="neutral-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #20252C;
+  --cs-surface: #2B333D;
+  --cs-hero: #1A1D23;
+  --cs-text: #FFFFFF;
+  --cs-muted: #CBD5E1;
+  --cs-border: #687484;
+  --cs-action: #78B7C0;
+  --cs-action-text: #061327;
+  --cs-accent: #78B7C0;
+}
+
+:root[data-cs-palette="neutral-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #111316;
+  --cs-surface: #1A1D23;
+  --cs-hero: #20252C;
+  --cs-text: #FFFFFF;
+  --cs-muted: #B7C3CC;
+  --cs-border: #626C78;
+  --cs-action: #78B7C0;
+  --cs-action-text: #061327;
+  --cs-accent: #78B7C0;
+}
+
+:root[data-cs-palette="blue-light"] {
+  color-scheme: light;
+  --cs-canvas: #EDF4FF;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #DCE8FC;
+  --cs-text: #061327;
+  --cs-muted: #2D4B8B;
+  --cs-border: #A5B9D9;
+  --cs-action: #094196;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #083374;
+}
+
+:root[data-cs-palette="blue-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #E7DAC4;
+  --cs-surface: #FCF2E2;
+  --cs-hero: #E0D3BB;
+  --cs-text: #252939;
+  --cs-muted: #364970;
+  --cs-border: #B49A78;
+  --cs-action: #083374;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #083374;
+}
+
+:root[data-cs-palette="blue-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #083374;
+  --cs-surface: #1C2E62;
+  --cs-hero: #10264B;
+  --cs-text: #FFFFFF;
+  --cs-muted: #E0E9FF;
+  --cs-border: #8DB6FF;
+  --cs-action: #B8D1F5;
+  --cs-action-text: #061327;
+  --cs-accent: #B8D1F5;
+}
+
+:root[data-cs-palette="blue-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #061327;
+  --cs-surface: #10264B;
+  --cs-hero: #083374;
+  --cs-text: #FFFFFF;
+  --cs-muted: #BFCEE8;
+  --cs-border: #7898D0;
+  --cs-action: #094196;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #8DB6FF;
+}
+
+:root[data-cs-palette="teal-light"] {
+  color-scheme: light;
+  --cs-canvas: #E6F5F5;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #DCEBEF;
+  --cs-text: #011C2A;
+  --cs-muted: #095276;
+  --cs-border: #78B7C0;
+  --cs-action: #095276;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #095276;
+}
+
+:root[data-cs-palette="teal-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #E6DCC0;
+  --cs-surface: #F9F2DC;
+  --cs-hero: #DFD6B8;
+  --cs-text: #17332E;
+  --cs-muted: #24524F;
+  --cs-border: #B49A78;
+  --cs-action: #064F53;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #064F53;
+}
+
+:root[data-cs-palette="teal-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #023752;
+  --cs-surface: #095276;
+  --cs-hero: #011C2A;
+  --cs-text: #FFFFFF;
+  --cs-muted: #D0E9EC;
+  --cs-border: #78B7C0;
+  --cs-action: #39C0C1;
+  --cs-action-text: #011C2A;
+  --cs-accent: #5CE1E6;
+}
+
+:root[data-cs-palette="teal-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #011C2A;
+  --cs-surface: #023752;
+  --cs-hero: #095276;
+  --cs-text: #FFFFFF;
+  --cs-muted: #B2DCE0;
+  --cs-border: #78B7C0;
+  --cs-action: #39C0C1;
+  --cs-action-text: #011C2A;
+  --cs-accent: #5CE1E6;
+}
+
+:root[data-cs-palette="purple-light"] {
+  color-scheme: light;
+  --cs-canvas: #F4EDFF;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #E9DCFF;
+  --cs-text: #100424;
+  --cs-muted: #3A138D;
+  --cs-border: #B7A3D9;
+  --cs-action: #3A138D;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #3A138D;
+}
+
+:root[data-cs-palette="purple-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #EED7BF;
+  --cs-surface: #FFF0DD;
+  --cs-hero: #EAD0B6;
+  --cs-text: #382237;
+  --cs-muted: #603857;
+  --cs-border: #B49A78;
+  --cs-action: #531C79;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #531C79;
+}
+
+:root[data-cs-palette="purple-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #3A138D;
+  --cs-surface: #240E49;
+  --cs-hero: #1F024C;
+  --cs-text: #FFFFFF;
+  --cs-muted: #E8DCFF;
+  --cs-border: #C2A0FF;
+  --cs-action: #DDC5FF;
+  --cs-action-text: #100424;
+  --cs-accent: #DDC5FF;
+}
+
+:root[data-cs-palette="purple-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #100424;
+  --cs-surface: #240E49;
+  --cs-hero: #1F024C;
+  --cs-text: #FFFFFF;
+  --cs-muted: #D8C9F5;
+  --cs-border: #A891D8;
+  --cs-action: #6E34C0;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #C2A0FF;
+}
+
+:root[data-cs-palette="indigo-light"] {
+  color-scheme: light;
+  --cs-canvas: #F0F1FA;
+  --cs-surface: #FFFFFF;
+  --cs-hero: #E4E7F8;
+  --cs-text: #10152B;
+  --cs-muted: #2D4B8B;
+  --cs-border: #A5AED3;
+  --cs-action: #4F4EA8;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #1C2E62;
+}
+
+:root[data-cs-palette="indigo-sepia"] {
+  color-scheme: light;
+  --cs-canvas: #E9D9C7;
+  --cs-surface: #FCF0DF;
+  --cs-hero: #E3D1BE;
+  --cs-text: #28223C;
+  --cs-muted: #463C62;
+  --cs-border: #B49A78;
+  --cs-action: #37347C;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #37347C;
+}
+
+:root[data-cs-palette="indigo-dim"] {
+  color-scheme: dark;
+  --cs-canvas: #1C2E62;
+  --cs-surface: #2D4B8B;
+  --cs-hero: #10152B;
+  --cs-text: #FFFFFF;
+  --cs-muted: #E1E5FF;
+  --cs-border: #BBC2FF;
+  --cs-action: #CCD2EF;
+  --cs-action-text: #10152B;
+  --cs-accent: #CCD2EF;
+}
+
+:root[data-cs-palette="indigo-dark"] {
+  color-scheme: dark;
+  --cs-canvas: #10152B;
+  --cs-surface: #1C2E62;
+  --cs-hero: #2D4B8B;
+  --cs-text: #FFFFFF;
+  --cs-muted: #CED3F2;
+  --cs-border: #8996D0;
+  --cs-action: #4F4EA8;
+  --cs-action-text: #FFFFFF;
+  --cs-accent: #BBC2FF;
+}
+</style>
+<style>[data-cs-selector]{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;padding:.75rem}
+[data-cs-selector] label{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+[data-cs-selector] :is(select,button){font:inherit;min-height:44px;padding:.4rem .7rem;border:1px solid currentColor;border-radius:5px;cursor:pointer}
+.cs-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-cs-palette] .cs-canvas{background:var(--cs-canvas);color:var(--cs-text)}
+html[data-cs-palette] .cs-surface{background:var(--cs-surface);color:var(--cs-text);border:1px solid var(--cs-border)}
+html[data-cs-palette] .cs-hero{background:var(--cs-hero);color:var(--cs-text)}
+html[data-cs-palette] .cs-muted{color:var(--cs-muted)}
+html[data-cs-palette] .cs-link{color:var(--cs-accent);text-decoration:underline}
+html[data-cs-palette] .cs-action{background:var(--cs-action);color:var(--cs-action-text);border:1px solid var(--cs-accent)}
+html[data-cs-palette] [data-cs-selector]{background:var(--cs-surface);color:var(--cs-text)}
+html[data-cs-palette] [data-cs-selector] :is(select,button){background:var(--cs-surface);color:var(--cs-text);border-color:var(--cs-accent)}
+[data-cs-selector] :focus-visible,.cs-action:focus-visible,.cs-link:focus-visible{outline:2px solid var(--cs-accent,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){[data-cs-selector] *{transition:none!important;animation:none!important}}
+</style>
+<script>/* ChromaShift 0.2.0; load synchronously in head. */
+(function(){
+"use strict";
+const root=document.documentElement, ids=["neutral-light", "neutral-sepia", "neutral-dim", "neutral-dark", "blue-light", "blue-sepia", "blue-dim", "blue-dark", "teal-light", "teal-sepia", "teal-dim", "teal-dark", "purple-light", "purple-sepia", "purple-dim", "purple-dark", "indigo-light", "indigo-sepia", "indigo-dim", "indigo-dark"], order=["neutral-light","neutral-dark","blue-dark","teal-dark","purple-dark","indigo-dark"], key="chromashift.preference.v1", media=matchMedia("(prefers-color-scheme: dark)");
+const valid=v=>v==="original"||v==="system"||ids.includes(v);
+function read(){try{return localStorage.getItem(key)}catch{return null}}
+let choice=read();if(!valid(choice))choice="original";
+function apply(){const active=choice==="system"?(media.matches?"neutral-dark":"neutral-light"):choice;if(active==="original")root.removeAttribute("data-cs-palette");else root.setAttribute("data-cs-palette",active);return active}
+function notify(){document.dispatchEvent(new CustomEvent("chromashift:change",{detail:{choice,active:apply()}}))}
+function set(v){if(!valid(v))throw new RangeError("Unknown palette");choice=v;try{localStorage.setItem(key,v)}catch{}notify()}
+apply();
+window.ChromaShift=Object.freeze({ids:Object.freeze(ids),get:()=>choice,set,cycle:()=>set(order[(order.indexOf(choice)+1)%order.length]),reset:()=>set("original")});
+media.addEventListener("change",()=>{if(choice==="system")notify()});
+window.addEventListener("storage",e=>{if(e.key===key||e.key===null){const next=read();choice=valid(next)?next:"original";notify()}});
+})();
+</script>
+<script>(function(){
+"use strict";
+function init(){const api=window.ChromaShift;if(!api)return;
+document.querySelectorAll("[data-cs-selector]").forEach(el=>{if(el.dataset.csReady)return;el.dataset.csReady="true";
+const label=document.createElement("label");label.textContent="Appearance ";
+const select=document.createElement("select");
+for(const [v,t] of [["original","Original website"],["system","System light/dark"],...api.ids.map(id=>[id,id.split("-").map(s=>s[0].toUpperCase()+s.slice(1)).join(" · ")])]){const opt=document.createElement("option");opt.value=v;opt.textContent=t;select.append(opt)}label.append(select);
+const cycle=document.createElement("button");cycle.type="button";cycle.textContent="Cycle palette";
+const reset=document.createElement("button");reset.type="button";reset.textContent="Restore original";
+const live=document.createElement("span");live.className="cs-sr-only";live.setAttribute("role","status");
+function sync(){select.value=api.get()}
+select.addEventListener("change",()=>api.set(select.value));cycle.addEventListener("click",()=>api.cycle());reset.addEventListener("click",()=>api.reset());
+document.addEventListener("chromashift:change",e=>{sync();live.textContent="Appearance: "+e.detail.active.replace("-"," ")});
+el.append(label,cycle,reset,live);sync();
+})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:#152338;font:15px/1.5 Arial,sans-serif}
+main{max-width:1160px;margin:auto;padding:3vw}
+header,.row,label,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:32px;font-size:23px;letter-spacing:-1px}
+small,.tag{font:bold 11px monospace;text-transform:uppercase;letter-spacing:1.4px}
+.logo{display:inline-block;vertical-align:middle;background:linear-gradient(130deg,#632fc4 33%,#245fbd 33% 66%,#19b5ae 66%);border-radius:50%;width:30px;height:30px;margin-right:10px}
+section{display:grid;grid-template-columns:350px 1fr;gap:22px}
+aside,article{background:white;border-radius:20px;padding:26px;min-width:0}
+h2{margin:0;font-size:22px;letter-spacing:-.6px}
+p{margin:8px 0 20px}
+#grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);align-items:center;gap:11px 7px;margin:20px 0 28px;font-size:13px}
+#grid small{font-size:10px;letter-spacing:0;text-align:center}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #bcc6d3;background:white;border-radius:9px;padding:10px}
+#grid button{height:42px;border:1px solid #1112}
+button[aria-pressed=true]{outline:2px solid #3263ed;outline-offset:2px}
+button:hover{filter:brightness(.92)}
+details{border-top:1px solid #dde2ec;padding-top:18px}
+summary{cursor:pointer;font-weight:bold}
+label{margin:10px 0}
+input{cursor:pointer}
+article{padding:clamp(20px,4vw,50px);background:var(--cs-canvas,#fff);color:var(--cs-text,#17223a)}
+article .row{border-bottom:1px solid var(--cs-border,#ddd);padding-bottom:20px}
+h1{font:normal clamp(39px,5vw,64px)/1.02 Georgia;letter-spacing:-.045em;margin:20px 0}
+.story{margin:44px 0 24px}
+.story p{max-width:42ch;font-size:17px;color:var(--cs-muted,#465268)}
+article a{color:var(--cs-accent,#214797)}
+article summary{display:inline-block;background:var(--cs-action,#214797);color:var(--cs-action-text,white);padding:12px 19px;border-radius:30px}
+blockquote{background:var(--cs-hero,#eee);margin:0;padding:22px;border-radius:12px;font:italic 22px Georgia}
+footer{margin:20px 0;flex-wrap:wrap}
+[data-cs-selector]{border-radius:12px;font-size:13px}
+@media(max-width:850px){section{grid-template-columns:1fr}aside{padding:18px}header{margin:18px 0}header small{font-size:9px}}
+</style>
+<body><main>
+<header><b><i class="logo"></i>ChromaShift <span style="font-weight:400">Studio</span></b><small>Preview / 0.2</small></header>
+<section>
+<aside><h2>Appearance</h2>Choose a family and brightness.
+<div id="grid"></div>
+<details open><summary>Customize colors</summary>
+<div id="fields"></div><output id="score"></output>
+<p>Edits apply to this preview until you switch palettes or reload.</p>
+<button id="save">Export CSS ↓</button> <button id="undo">Reset edits</button>
+</details></aside>
+<article id="sample">
+<div class="row"><b>Field Notes</b><small id="current"></small></div>
+<div class="story"><small>Design &nbsp; / &nbsp; 3 min read</small>
+<h1>What color is a quiet place?</h1>
+<p>Morning light, warm paper and a little ink. The colors we read by can change the way a page feels.</p>
+<details><summary>Read the story →</summary><p>In a sunlit room, I reach for crisp white paper. By evening, I want the soft amber of an old paperback.</p></details></div>
+<blockquote>“The best reading light changes with the hour.”</blockquote>
+</article></section>
+<footer><small>Visitor controls</small><div data-cs-selector></div></footer>
+</main>
+<script>
+const api=window.ChromaShift, $=id=>document.getElementById(id);
+const root=document.documentElement, sample=$('sample');
+const keys=['canvas','text','action','action-text'];
+const title=s=>s[0].toUpperCase()+s.slice(1);
+for(const name of ['','Light','Sepia','Dim','Dark']){
+ const el=document.createElement('small'); el.textContent=name; $('grid').append(el);
+}
+const probe=document.createElement('iframe');
+probe.hidden=true;document.body.append(probe);
+const doc=probe.contentDocument;
+const css=document.createElement('style');
+css.textContent=Array.from(document.styleSheets[0].cssRules,r=>r.cssText).join('\n');
+doc.head.append(css);
+for(const id of api.ids){
+ const [family,mode]=id.split('-');
+ if(mode==='light') $('grid').append(title(family));
+ doc.documentElement.dataset.csPalette=id;
+ const get=k=>doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--cs-'+k).trim();
+ const b=document.createElement('button');
+ b.title=title(family)+' '+title(mode); b.setAttribute('aria-label',b.title);
+ b.dataset.id=id;b.style.background='linear-gradient(135deg,'+get('canvas')+' 55%,'+get('action')+' 55%)';
+ b.onclick=()=>api.set(id);$('grid').append(b);
+}
+probe.remove();
+function lum(hex){
+ const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+}
+function contrast(a,b){
+ const x=lum($(a).value),y=lum($(b).value);
+ return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function update(){
+ const a=contrast('canvas','text'),b=contrast('action','action-text');
+ $('score').textContent='Text '+a.toFixed(2)+' : 1 · Button '+b.toFixed(2)+' : 1'+(Math.min(a,b)<4.5?' — Below 4.5 : 1':'');
+}
+function refresh(){
+ const id=root.dataset.csPalette;
+ sample.removeAttribute('style');
+ $('current').textContent=(id||'Original').replace('-',' / ');
+ document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ $('fields').replaceChildren();
+ $('save').disabled=$('undo').disabled=!id;
+ $('score').textContent='Choose a palette to edit.';
+ if(!id)return;
+ for(const key of keys){
+  const label=document.createElement('label'),input=document.createElement('input'),val=document.createElement('code');
+  input.type='color';input.id=key;
+  input.value=getComputedStyle(root).getPropertyValue('--cs-'+key).trim();
+  val.textContent=input.value;
+  input.oninput=()=>{val.textContent=input.value;sample.style.setProperty('--cs-'+key,input.value);update()};
+  label.append(title(key.replace('-',' ')),val,input);$('fields').append(label);
+ }
+ update();
+}
+$('save').onclick=()=>{
+ const id=root.dataset.csPalette;
+ const content=':root[data-cs-palette="'+id+'"] {\n'+keys.map(k=>'  --cs-'+k+': '+$(k).value+';').join('\n')+'\n}';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/css'}));a.download=id+'.css';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('undo').onclick=refresh;
+document.addEventListener('chromashift:change',refresh);
+refresh();
+</script></body></html>

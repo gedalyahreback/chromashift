@@ -1,1 +1,126 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChromaShift demo</title><link rel="stylesheet" href="../src/palettes.css"><link rel="stylesheet" href="../src/components.css"><script src="../src/engine.js"></script><script defer src="../src/selector.js"></script><style>body{font:16px/1.6 system-ui;margin:0;background:#f5f8fa;color:#061327}main,header{padding:clamp(1rem,4vw,3rem);max-width:1000px;margin:auto}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1}section{padding:2rem;border-radius:8px;margin-block:1rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}.cs-action{display:inline-block;padding:.7rem 1rem;border-radius:5px}a{color:#095276}button,select{font:inherit}</style></head><body class="cs-canvas"><header class="cs-surface"><strong>ChromaShift</strong><div data-cs-selector></div></header><main><section class="cs-hero"><p class="cs-muted">THE TECHNOSCRIBE / LABS</p><h1>One interface. Fifteen appearances.</h1><p>Choose a color family and brightness. Your preference stays on this origin.</p><a class="cs-action" href="#examples">Explore examples</a></section><div class="cards" id="examples"><section class="cs-surface"><h2>Applications</h2><p class="cs-muted">Original software and tools.</p><a class="cs-link" href="https://thepayload.app/">The Payload</a></section><section class="cs-surface"><h2>Agent skills</h2><p class="cs-muted">Reusable AI workflows.</p><a class="cs-link" href="https://thetechnoscribe.com/skills/">Skills library</a></section></div></main></body></html>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChromaShift Studio</title>
+<link rel="stylesheet" href="../src/palettes.css">
+<link rel="stylesheet" href="../src/components.css">
+<script src="../src/engine.js"></script>
+<script defer src="../src/selector.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:#152338;font:15px/1.5 Arial,sans-serif}
+main{max-width:1160px;margin:auto;padding:3vw}
+header,.row,label,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:32px;font-size:23px;letter-spacing:-1px}
+small,.tag{font:bold 11px monospace;text-transform:uppercase;letter-spacing:1.4px}
+.logo{display:inline-block;vertical-align:middle;background:linear-gradient(130deg,#632fc4 33%,#245fbd 33% 66%,#19b5ae 66%);border-radius:50%;width:30px;height:30px;margin-right:10px}
+section{display:grid;grid-template-columns:350px 1fr;gap:22px}
+aside,article{background:white;border-radius:20px;padding:26px;min-width:0}
+h2{margin:0;font-size:22px;letter-spacing:-.6px}
+p{margin:8px 0 20px}
+#grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);align-items:center;gap:11px 7px;margin:20px 0 28px;font-size:13px}
+#grid small{font-size:10px;letter-spacing:0;text-align:center}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #bcc6d3;background:white;border-radius:9px;padding:10px}
+#grid button{height:42px;border:1px solid #1112}
+button[aria-pressed=true]{outline:2px solid #3263ed;outline-offset:2px}
+button:hover{filter:brightness(.92)}
+details{border-top:1px solid #dde2ec;padding-top:18px}
+summary{cursor:pointer;font-weight:bold}
+label{margin:10px 0}
+input{cursor:pointer}
+article{padding:clamp(20px,4vw,50px);background:var(--cs-canvas,#fff);color:var(--cs-text,#17223a)}
+article .row{border-bottom:1px solid var(--cs-border,#ddd);padding-bottom:20px}
+h1{font:normal clamp(39px,5vw,64px)/1.02 Georgia;letter-spacing:-.045em;margin:20px 0}
+.story{margin:44px 0 24px}
+.story p{max-width:42ch;font-size:17px;color:var(--cs-muted,#465268)}
+article a{color:var(--cs-accent,#214797)}
+article summary{display:inline-block;background:var(--cs-action,#214797);color:var(--cs-action-text,white);padding:12px 19px;border-radius:30px}
+blockquote{background:var(--cs-hero,#eee);margin:0;padding:22px;border-radius:12px;font:italic 22px Georgia}
+footer{margin:20px 0;flex-wrap:wrap}
+[data-cs-selector]{border-radius:12px;font-size:13px}
+@media(max-width:850px){section{grid-template-columns:1fr}aside{padding:18px}header{margin:18px 0}header small{font-size:9px}}
+</style>
+<body><main>
+<header><b><i class="logo"></i>ChromaShift <span style="font-weight:400">Studio</span></b><small>Preview / 0.2</small></header>
+<section>
+<aside><h2>Appearance</h2>Choose a family and brightness.
+<div id="grid"></div>
+<details open><summary>Customize colors</summary>
+<div id="fields"></div><output id="score"></output>
+<p>Edits apply to this preview until you switch palettes or reload.</p>
+<button id="save">Export CSS ↓</button> <button id="undo">Reset edits</button>
+</details></aside>
+<article id="sample">
+<div class="row"><b>Field Notes</b><small id="current"></small></div>
+<div class="story"><small>Design &nbsp; / &nbsp; 3 min read</small>
+<h1>What color is a quiet place?</h1>
+<p>Morning light, warm paper and a little ink. The colors we read by can change the way a page feels.</p>
+<details><summary>Read the story →</summary><p>In a sunlit room, I reach for crisp white paper. By evening, I want the soft amber of an old paperback.</p></details></div>
+<blockquote>“The best reading light changes with the hour.”</blockquote>
+</article></section>
+<footer><small>Visitor controls</small><div data-cs-selector></div></footer>
+</main>
+<script>
+const api=window.ChromaShift, $=id=>document.getElementById(id);
+const root=document.documentElement, sample=$('sample');
+const keys=['canvas','text','action','action-text'];
+const title=s=>s[0].toUpperCase()+s.slice(1);
+for(const name of ['','Light','Sepia','Dim','Dark']){
+ const el=document.createElement('small'); el.textContent=name; $('grid').append(el);
+}
+const probe=document.createElement('iframe');
+probe.hidden=true;document.body.append(probe);
+const doc=probe.contentDocument;
+const css=document.createElement('style');
+css.textContent=Array.from(document.styleSheets[0].cssRules,r=>r.cssText).join('\n');
+doc.head.append(css);
+for(const id of api.ids){
+ const [family,mode]=id.split('-');
+ if(mode==='light') $('grid').append(title(family));
+ doc.documentElement.dataset.csPalette=id;
+ const get=k=>doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--cs-'+k).trim();
+ const b=document.createElement('button');
+ b.title=title(family)+' '+title(mode); b.setAttribute('aria-label',b.title);
+ b.dataset.id=id;b.style.background='linear-gradient(135deg,'+get('canvas')+' 55%,'+get('action')+' 55%)';
+ b.onclick=()=>api.set(id);$('grid').append(b);
+}
+probe.remove();
+function lum(hex){
+ const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+}
+function contrast(a,b){
+ const x=lum($(a).value),y=lum($(b).value);
+ return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function update(){
+ const a=contrast('canvas','text'),b=contrast('action','action-text');
+ $('score').textContent='Text '+a.toFixed(2)+' : 1 · Button '+b.toFixed(2)+' : 1'+(Math.min(a,b)<4.5?' — Below 4.5 : 1':'');
+}
+function refresh(){
+ const id=root.dataset.csPalette;
+ sample.removeAttribute('style');
+ $('current').textContent=(id||'Original').replace('-',' / ');
+ document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ $('fields').replaceChildren();
+ $('save').disabled=$('undo').disabled=!id;
+ $('score').textContent='Choose a palette to edit.';
+ if(!id)return;
+ for(const key of keys){
+  const label=document.createElement('label'),input=document.createElement('input'),val=document.createElement('code');
+  input.type='color';input.id=key;
+  input.value=getComputedStyle(root).getPropertyValue('--cs-'+key).trim();
+  val.textContent=input.value;
+  input.oninput=()=>{val.textContent=input.value;sample.style.setProperty('--cs-'+key,input.value);update()};
+  label.append(title(key.replace('-',' ')),val,input);$('fields').append(label);
+ }
+ update();
+}
+$('save').onclick=()=>{
+ const id=root.dataset.csPalette;
+ const content=':root[data-cs-palette="'+id+'"] {\n'+keys.map(k=>'  --cs-'+k+': '+$(k).value+';').join('\n')+'\n}';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/css'}));a.download=id+'.css';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('undo').onclick=refresh;
+document.addEventListener('chromashift:change',refresh);
+refresh();
+</script></body></html>

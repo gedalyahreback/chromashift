@@ -1,7 +1,7 @@
-/* ChromaShift 0.1.0; load synchronously in head. */
+/* ChromaShift 0.2.0; load synchronously in head. */
 (function(){
 "use strict";
-const root=document.documentElement, ids=["neutral-light","neutral-dim","neutral-dark","blue-light","blue-dim","blue-dark","teal-light","teal-dim","teal-dark","purple-light","purple-dim","purple-dark","indigo-light","indigo-dim","indigo-dark"], order=["neutral-light","neutral-dark","blue-dark","teal-dark","purple-dark","indigo-dark"], key="chromashift.preference.v1", media=matchMedia("(prefers-color-scheme: dark)");
+const root=document.documentElement, ids=["neutral-light", "neutral-sepia", "neutral-dim", "neutral-dark", "blue-light", "blue-sepia", "blue-dim", "blue-dark", "teal-light", "teal-sepia", "teal-dim", "teal-dark", "purple-light", "purple-sepia", "purple-dim", "purple-dark", "indigo-light", "indigo-sepia", "indigo-dim", "indigo-dark"], order=["neutral-light","neutral-dark","blue-dark","teal-dark","purple-dark","indigo-dark"], key="chromashift.preference.v1", media=matchMedia("(prefers-color-scheme: dark)");
 const valid=v=>v==="original"||v==="system"||ids.includes(v);
 function read(){try{return localStorage.getItem(key)}catch{return null}}
 let choice=read();if(!valid(choice))choice="original";
