@@ -61,3 +61,20 @@ if (assignment) ChromaShift.exposure();
 ```
 
 Assignment is stored per browser and origin for a given test configuration. Manual preference changes supersede the assignment on future page loads. Consider preference changes and cross-page attribution when analyzing results. No experiment dashboard, automatic vendor sync or significance calculation is included.
+
+
+## Experimental one-script Auto inference
+
+Build with `npm run build:auto` and host `dist/chromashift-auto.js` on your site. Add just:
+```html
+<script defer src="/assets/chromashift-auto.js"></script>
+```
+Do not also load the existing engine or selector scripts. The bundle includes the engine, selector, preset CSS, and an opt-in automatic inference layer. No WordPress installation, manual class assignment, remote AI, API keys, or network requests are needed by the inference itself.
+
+After the page DOM is ready, Auto samples a bounded set of computed colors and common brand CSS variables, weighting buttons, links, and semantic regions. It clusters chromatic samples, reports the inferred primary, optional secondary, and heuristic confidence via `ChromaShiftAuto.brand`, and registers six brand-derived modes (Light, Sepia, Dim, Dark, OLED Black, High Contrast). If no clear chromatic signal is present, it uses a neutral fallback. The original remains the default; existing saved brand preferences restore after inference. The visitor can choose a mode or restore the original. Use `data-mount="false"` to suppress the automatically mounted Appearance panel and provide your own `data-cs-selector` element instead.
+
+Demo: run the build, then serve the repo and visit `/examples/auto.html`. It contains no manually assigned appearance classes.
+
+**Experimental limitations:** The first pass is intentionally conservative. It maps ordinary visible DOM backgrounds and text, not all possible designs. It skips backgrounds with images/gradients, images, SVG, embedded frames, and explicit live/status regions; it does not sample logos, pseudo-elements, shadow DOM or later SPA content. Unrecognized chromatic backgrounds are retained. CSS rules with competing inline/important declarations and CSP may limit effects; the bundle supports copying the script nonce to its injected styles, but strict policies need their own review. High-contrast token tests do not establish whole-site accessibility. Review interactive, focus, status, and form states on staging before production. Auto currently generates modes from the primary color; secondary color is report-only. Automatic A/B assignment and the Studio brand importer are not changed. Automated real-browser and cross-framework compatibility tests are still required.
+
+Use `npm test` for generator contrast and registration regressions, and `npm run build:auto` to produce the drop-in artifact. No WordPress plugin assets are modified by this experimental build.

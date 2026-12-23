@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test",
-    "build:wordpress": "node scripts/build-wordpress.mjs"
+    "build:wordpress": "node scripts/build-wordpress.mjs",
+    "build:auto": "node scripts/build-auto.mjs"
   }
 }

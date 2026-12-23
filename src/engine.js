@@ -24,7 +24,7 @@ function cycle(){
 const key="chromashift.preference.v1", media=matchMedia("(prefers-color-scheme: dark)");
 const valid=v=>v==="original"||(system&&v==="system")||ids.includes(v);
 function read(){try{return localStorage.getItem(key)}catch{return null}}
-let choice=read();if(!valid(choice))choice="original";
+const initial=read();let choice=initial;if(!valid(choice))choice="original";
 function apply(){
  const active=choice==="system"?(media.matches?"neutral-dark":"neutral-light"):choice;
  if(active==="original")root.removeAttribute("data-cs-palette");
@@ -76,7 +76,13 @@ function set(v){
  notify();emit('preference');
 }
 apply();
-window.ChromaShift=Object.freeze({system,ids:Object.freeze(ids),get:()=>choice,set,cycle,reset:()=>set("original"),start,exposure,convert});
+function registerBrand(palettes){
+ const added=palettes.filter(id=>/^brand-(light|sepia|dim|dark|oled|contrast)$/.test(id)&&(!modes||modes.includes(id.split('-')[1]))&&(!allowed||allowed.includes(id))&&!ids.includes(id));
+ ids.unshift(...new Set(added));
+ if(choice==="original"&&added.includes(initial)&&read()===initial){choice=initial;notify()}
+ return added;
+}
+window.ChromaShift=Object.freeze({system,get ids(){return Object.freeze([...ids])},get:()=>choice,set,cycle,reset:()=>set("original"),start,exposure,convert,registerBrand});
 media.addEventListener("change",()=>{if(choice==="system")notify()});
 window.addEventListener("storage",e=>{if(e.key===key||e.key===null){const next=read();choice=valid(next)?next:"original";notify()}});
 })();
