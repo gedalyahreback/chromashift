@@ -1,10 +1,12 @@
 // Real-browser checks for dist/chromashift-auto.js. Run with: npm run test:browser
+// Set BROWSER=firefox or BROWSER=webkit to use another engine.
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-const {chromium}=createRequire(import.meta.url)('playwright');
+const playwright=createRequire(import.meta.url)('playwright');
+const engine=process.env.BROWSER||'chromium';
 
 const modes=['light','sepia','dim','dark','oled','contrast'];
 const dir=new URL('./',import.meta.url),dist=new URL('../../dist/',import.meta.url);
@@ -26,7 +28,7 @@ before(async()=>{
  });
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  origin='http://127.0.0.1:'+server.address().port;
- browser=await chromium.launch();
+ browser=await playwright[engine].launch();
 });
 after(async()=>{await browser?.close();server?.close()});
 
