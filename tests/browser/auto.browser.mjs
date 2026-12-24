@@ -1,18 +1,20 @@
 // Real-browser checks for dist/chromashift-auto.js. Run with: npm run test:browser
 // Set BROWSER=firefox or BROWSER=webkit to use another engine.
-import {after,before,test} from 'node:test';
+import {after,before,test as nodeTest} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const playwright=createRequire(import.meta.url)('playwright');
 const engine=process.env.BROWSER||'chromium';
+// Page scripts have no timeout of their own, so a stuck one must fail its test instead of the whole run.
+const test=(name,fn)=>nodeTest(name,{timeout:60000},fn);
 
 const modes=['light','sepia','dim','dark','oled','contrast'];
 const dir=new URL('./',import.meta.url),dist=new URL('../../dist/',import.meta.url);
 const types={html:'text/html',css:'text/css',js:'text/javascript'};
 const pages=new Map();
-let server,origin,browser;
+let server,origin,browser,lab;
 before(async()=>{
  server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost'),name=url.pathname.split('/').pop();
@@ -29,6 +31,8 @@ before(async()=>{
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  origin='http://127.0.0.1:'+server.address().port;
  browser=await playwright[engine].launch();
+ // Measures screenshots. Opened first, in its own context, so it never pushes a tested page to the background.
+ lab=await (await browser.newContext()).newPage();
 });
 after(async()=>{await browser?.close();server?.close()});
 
@@ -86,8 +90,7 @@ async function contrast(page){
  await page.evaluate(()=>{const s=new CSSStyleSheet();s.replaceSync('*,*::before,*::after,*::placeholder{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-decoration-color:transparent!important;caret-color:transparent!important;transition:none!important}');document.adoptedStyleSheets=[s]});
  const png=(await page.screenshot({fullPage:true})).toString('base64');
  await page.evaluate(()=>{document.adoptedStyleSheets=[]});
- const lab=await page.context().newPage();
- try{return await lab.evaluate(async([png,boxes])=>{
+ return lab.evaluate(async([png,boxes])=>{
   const img=new Image();img.src='data:image/png;base64,'+png;await img.decode();
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
@@ -101,7 +104,7 @@ async function contrast(page){
    }
    return {...b,min};
   });
- },[png,boxes])}finally{await lab.close()}
+ },[png,boxes]);
 }
 async function assertReadable(page,id){
  const low=(await contrast(page)).filter(b=>b.min<(id.endsWith('contrast')&&!b.kept?7:4.5)-.02);
