@@ -43,7 +43,7 @@ async function open(t,name,{script=true,saved,wait=true}={}){
  const page=await context.newPage();
  page.problems=[];
  page.on('pageerror',e=>page.problems.push(String(e)));
- page.on('console',m=>{if(['error','warning'].includes(m.type()))page.problems.push(m.text())});
+ page.on('console',m=>{if(['error','warning'].includes(m.type())&&!m.text().includes('favicon.ico'))page.problems.push(m.text())});
  if(!script)await page.route('**/dist/**',r=>r.abort());
  if(saved)await page.addInitScript(v=>localStorage.setItem('chromashift.preference.v1',v),saved);
  await page.goto(origin+'/fixtures/'+name);
@@ -60,8 +60,10 @@ const custom=(t,css,html,options)=>{
 async function mode(page,id){
  await page.evaluate(async id=>{
   ChromaShift.set(id);
-  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
+  // Poll instead of awaiting Animation.finished, which can stay pending in Firefox.
+  const end=Date.now()+5000;
+  do await new Promise(r=>setTimeout(r,30));while(document.getAnimations().length&&Date.now()<end);
+  if(document.getAnimations().length)throw Error('Transitions did not finish after switching to '+id);
  },id);
 }
 /** Every computed property of every page element (and its pseudo-elements), minus our own control. */
@@ -158,8 +160,8 @@ test('alerts, status colors and images look the same in every mode',async t=>{
  for(const [name,sel] of [['status.html','[data-original]'],['media.html','[data-original]>:not(.card)'],['gradients.html','[data-original]']]){
   const page=await open(t,name),shots=()=>page.locator('[data-original],#img,#svg').evaluateAll(els=>els.filter(e=>!e.querySelector('.card')).map((e,i)=>e.setAttribute('data-shot',i))).then(async()=>{
    const out=[];for(const l of await page.locator('[data-shot]').all()){
-     // Inset images: their antialiased or transparent edges blend with the recolored page around them.
-     const b=await l.boundingBox(),inset=await l.evaluate(e=>e.matches('img,svg')?8:0);
+     // Inset: antialiased or transparent edges blend with the recolored page around them.
+     const b=await l.boundingBox(),inset=await l.evaluate(e=>e.matches('img,svg')?8:2);
      out.push((await page.screenshot({clip:{x:b.x+inset,y:b.y+inset,width:b.width-2*inset,height:b.height-2*inset}})).toString('base64'));
     }return out});
   const before=await colors(page,sel),pixels=await shots();
