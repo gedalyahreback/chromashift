@@ -1,3 +1,4 @@
 integrations/wordpress/chromashift/assets/
 node_modules/
 *.zip
+dist/

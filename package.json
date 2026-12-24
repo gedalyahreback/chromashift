@@ -6,6 +6,10 @@
   "scripts": {
     "test": "node --test",
     "build:wordpress": "node scripts/build-wordpress.mjs",
-    "build:auto": "node scripts/build-auto.mjs"
+    "build:auto": "node scripts/build-auto.mjs",
+    "test:browser": "node scripts/build-auto.mjs && node --test tests/browser/auto.browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }
