@@ -91,7 +91,41 @@ function palette(primary,mode){
  const border=readable(mix(seed,dark?white:black,.3),bgs,3);
  return Object.fromEntries(tokens.map((k,i)=>[k,hex([...bgs,text,muted,border,action,actionText,accent][i])]));
 }
-const moduleAPI={parse,infer,palette,ratio,modes,tokens};
+/* Gradients. Only the colors change; angles, positions and sizes stay as written. */
+const colorToken=/(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^()]*\)/g;
+const rgba=c=>'rgb'+(c[3]<1?'a':'')+'('+c.slice(0,3).map(Math.round).join(', ')+(c[3]<1?', '+c[3]:'')+')';
+// Dropping "in oklab" and the like keeps the blend between two stops predictable (plain sRGB).
+const recolor=(image,fn)=>image.replace(/\(\s*in [^,()]+,/g,'(').replace(/ in [a-z][^,()]*(?=,)/g,'').replace(colorToken,t=>{const c=parseAlpha(t);return c[3]?rgba(fn(c)):rgba([...c.slice(0,3),0])});
+/* What a background image is for: texture, glow, brand, text, or null when it should be left alone. */
+function gradientKind(image,below,clipsText){
+ if(!/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/.test(image)||/(?:url|image-set|cross-fade|element|paint)\(/.test(image))return null;
+ const stops=(image.match(colorToken)||[]).map(parseAlpha);
+ if(!stops.length||!stops.every(Boolean))return null;
+ const seen=stops.filter(c=>c[3]);
+ if(!seen.length)return null;
+ if(clipsText)return {kind:'text',stops:seen};
+ if(seen.every(c=>c[3]<=.2))return {kind:'texture',stops:seen};
+ if(below&&seen.every(c=>distance(mix(below,c.slice(0,3),c[3]),below)<70))return {kind:'glow',stops:seen};
+ const layers=(image.match(/-gradient\(/g)||[]).length;
+ return layers===1&&stops.every(c=>c[3]===1)?{kind:'brand',stops:seen}:null;
+}
+/* Shift stops, keeping their hue, until one text color is readable at every point of the gradient. */
+function fitGradient(stops,mode){
+ const dark=['dim','dark','oled'].includes(mode),dim=mode==='oled'?.45:dark?.2:0;
+ const start=stops.map(c=>mix(c.slice(0,3),black,dim));
+ const attempt=text=>{
+  const away=text===white?black:white;
+  for(let goal=4.6;goal<9;goal+=.4){
+   let cost=0;
+   const out=start.map(c=>{for(let i=0;i<=100;i++){const x=mix(c,away,i/100).map(Math.round);if(ratio(x,text)>=goal){cost+=i;return x}}return away});
+   if(out.every((c,i)=>!i||Array.from({length:9},(_,k)=>mix(out[i-1],c,k/8)).every(x=>ratio(x,text)>=4.5)))return {text,stops:out,cost};
+  }
+  return {text,stops:start.map(()=>away),cost:Infinity};
+ };
+ const light=attempt(white),deep=attempt(black);
+ return dark||light.cost<=deep.cost?light:deep;
+}
+const moduleAPI={parse,infer,palette,ratio,modes,tokens,gradientKind,fitGradient,recolor};
 if(typeof module==='object'&&module.exports){module.exports=moduleAPI;return;}
 if(!window.ChromaShift)return;
 const config=document.currentScript?.dataset||{};
@@ -103,24 +137,28 @@ function init(){
  // Status regions and opted-out content: never recolored, only shielded from the colors around them.
  const keep='[data-cs-ignore],[role=alert],[role=status],[aria-live],[aria-invalid=true]';
  const interactive='button,[role=button],input[type=submit],input[type=button],a[class*="button"],a[class*="btn"]';
- const marks=['background','foreground','keep'].map(k=>'data-cs-auto-'+k),marked=marks.map(a=>'['+a+']').join();
+ const marks=['background','foreground','gradient','keep'].map(k=>'data-cs-auto-'+k),marked=marks.map(a=>'['+a+']').join();
  // Per element: original backdrop color (null if unknown), text color, and the mapped surface its text sits on.
  const info=new WeakMap();
- const kept=new Map(),tints=new Map();
- let result,primary,sheet,tintRule;
+ const kept=new Map(),tints=new Map(),gradients=new Map();
+ const sources=new WeakMap();
+ let result,primary,sheet,paintRule;
  const near=c=>distance(c,primary)<80;
  const add=css=>sheet.insertRule(css,sheet.cssRules.length);
  const clear=el=>marks.forEach(a=>el.removeAttribute(a));
 
  function measure(el,parent){
   const s=getComputedStyle(el),raw=parseAlpha(s.backgroundColor),alpha=raw?raw[3]:1,fg=parseAlpha(s.color);
-  const decorated=s.backgroundImage!=='none'||!raw;
   let below=parent?parent.back:null;
   if(el===root)below=/dark/.test(s.colorScheme)&&fg&&lum(fg.slice(0,3))>.5?[18,18,18]:white;
   const own=!raw||!alpha?null:alpha===1?raw.slice(0,3):below&&mix(below,raw.slice(0,3),alpha);
+  const image=s.backgroundImage,clip=(s.webkitBackgroundClip||s.backgroundClip)==='text';
+  const gradient=image!=='none'&&raw&&el!==root?gradientKind(image,own||below,clip):null;
+  if(gradient)gradient.image=image;
+  const decorated=!raw||(image!=='none'&&!gradient),brand=gradient&&gradient.kind==='brand';
   return {
-   parent,decorated,alpha,own,fg,color:s.color,
-   back:decorated||(alpha&&!own)?null:own||below,
+   parent,decorated,gradient,alpha,own,fg,color:s.color,
+   back:brand?gradient.stops.map(c=>c.slice(0,3)).reduce((a,c,i)=>mix(a,c,1/(i+1))):decorated||(alpha&&!own)?null:own||below,
    floating:/fixed|absolute/.test(s.position),
    hidden:s.display==='none'||s.visibility==='hidden'||s.opacity==='0',
    keep:el.matches(keep),control:el.matches(interactive),link:el.matches('a[href]'),
@@ -143,7 +181,9 @@ function init(){
   const samples=[];
   for(const [,d] of list.slice(0,1200)){
    if(d.hidden||d.keep)continue;
-   if(!d.decorated&&d.alpha===1)samples.push({color:d.own,weight:d.control?12:d.semantic?6:1});
+   const brand=d.gradient&&d.gradient.kind==='brand';
+   if(brand&&d.control)for(const c of d.gradient.stops)samples.push({color:c.slice(0,3),weight:12/d.gradient.stops.length});
+   if(!d.decorated&&!brand&&d.alpha===1)samples.push({color:d.own,weight:d.control?12:d.semantic?6:1});
    // Links in the browser's default blue say nothing about the brand.
    if(d.link&&d.fg&&d.fg[3]===1&&!['0,0,238','158,158,255'].includes(d.fg.slice(0,3).join()))samples.push({color:d.fg.slice(0,3),weight:4});
   }
@@ -160,7 +200,7 @@ function init(){
  }
  /* Shield content we do not recolor: it keeps its own text color and, if see-through, its original backdrop. */
  function shield(el,d){
-  const backdrop=d.alpha===1&&d.own?null:d.floating?null:d.own||(d.parent&&d.parent.back);
+  const backdrop=(d.alpha===1&&d.own)||(d.gradient&&d.gradient.kind==='brand')?null:d.floating?null:d.own||(d.parent&&d.parent.back);
   const key=[d.color,backdrop,d.keep].join('|');
   if(!kept.has(key)){
    const id=kept.size,sel='html[data-cs-palette] [data-cs-auto-keep="'+id+'"]';
@@ -175,16 +215,30 @@ function init(){
   const {own,fg,control,link,semantic}=d,outer=d.parent?d.parent.on:null,page=el===root||el===document.body;
   let role=null;
   if(d.keep||d.decorated||(d.floating&&d.alpha&&d.alpha<.75));
+  else if(d.gradient&&d.gradient.kind==='brand')role='gradient';
   else if(page)role='canvas';
   else if(own&&control&&near(own))role='action';
   else if(own&&chroma(own)<35)role=semantic&&el.matches('header,nav')?'hero':'surface';
   else if(own&&near(own)&&semantic)role='hero';
-  if(role)el.setAttribute('data-cs-auto-background',role);
+  if(role&&role!=='gradient')el.setAttribute('data-cs-auto-background',role);
   d.on=role||(d.keep||d.decorated||d.alpha?null:outer);
   if(!d.on){if(outer)shield(el,d);return}
+  if(d.gradient){
+   const {kind,image,stops}=d.gradient,key=[kind,image,d.on].join('|');
+   if(!gradients.has(key)){
+    const name='gradient-'+gradients.size,at=sheet.cssRules.length;
+    add('html[data-cs-palette] [data-cs-auto-gradient="'+name+'"]{}');
+    gradients.set(key,{kind,image,stops,on:d.on,rule:sheet.cssRules[at],below:d.own||d.back});
+    if(kind==='brand')add('html[data-cs-palette] [data-cs-auto-foreground="'+name+'"]{color:var(--cs-auto-'+name+') !important}');
+    gradients.get(key).name=name;
+   }
+   el.setAttribute('data-cs-auto-gradient',gradients.get(key).name);
+   if(kind==='brand')d.on=gradients.get(key).name;
+  }
   if(fg&&!fg[3])return;
   const c=fg&&fg.slice(0,3);
-  if(d.on==='action')d.text='action-text';
+  if(d.on.startsWith('gradient-'))d.text=d.on;
+  else if(d.on==='action')d.text='action-text';
   else if(link)d.text='accent';
   else if(!role&&d.parent.text&&d.color===d.parent.color)d.text=d.parent.text;
   else if(c&&chroma(c)>=35&&!near(c)){
@@ -198,12 +252,50 @@ function init(){
   }else d.text='text';
   el.setAttribute('data-cs-auto-foreground',d.text);
  }
- function tint(){
+ /* Fit gradients, colored text and logos to the palette in use, whichever family it comes from. */
+ function paint(){
   const id=root.getAttribute('data-cs-palette');
-  if(!id||!tints.size)return;
-  const s=getComputedStyle(root),bgs=['canvas','surface','hero'].map(k=>parse(s.getPropertyValue('--cs-'+k).trim()));
-  if(!bgs.every(Boolean))return;
-  for(const {name,color} of tints.values())tintRule.style.setProperty('--cs-auto-'+name,hex(readable(color,bgs,id.endsWith('-contrast')?7:4.5)));
+  logos(id);
+  if(!id||!(tints.size||gradients.size))return;
+  const s=getComputedStyle(root),token=k=>parse(s.getPropertyValue('--cs-'+k).trim());
+  const c=Object.fromEntries(['canvas','surface','hero','border','accent','action','action-text','text'].map(k=>[k,token(k)]));
+  if(!Object.values(c).every(Boolean))return;
+  const mode=id.split('-').pop(),goal=mode==='contrast'?7:4.5,flat=mode==='contrast'||mode==='oled';
+  const bgs=[c.canvas,c.surface,c.hero],set=(rule,k,v)=>rule.style.setProperty(k,v,k.startsWith('--')?'':'important');
+  const tintOn=(rule,on)=>{for(const {name,color} of tints.values())set(rule,'--cs-auto-'+name,hex(readable(color,on,goal)))};
+  tintOn(paintRule,bgs);
+  for(const {kind,image,stops,on,rule,below,name} of gradients.values()){
+   rule.style.cssText='';
+   if(kind==='brand'){
+    if(mode==='contrast'){
+     set(rule,'background-image','none');set(rule,'background-color',hex(c.action));set(paintRule,'--cs-auto-'+name,hex(c['action-text']));
+    }else{
+     const fit=fitGradient(stops,mode);let i=0;
+     set(rule,'background-image',recolor(image,()=>[...fit.stops[i++],1]));
+     set(paintRule,'--cs-auto-'+name,hex(fit.text));
+    }
+   }else if(kind==='text'){
+    set(rule,'background-image',mode==='contrast'?'none':recolor(image,x=>[...readable(x.slice(0,3),bgs,goal),1]));
+    if(mode==='contrast')set(rule,'-webkit-text-fill-color',hex(c.text));
+   }else if(flat)set(rule,'background-image','none');
+   else if(kind==='texture'){
+    set(rule,'background-image',recolor(image,x=>[...c.border,x[3]]));
+    // Text can cross the lines, so links and colored text on a texture also have to clear those.
+    const most=Math.max(...stops.map(x=>x[3])),crossed=bgs.map(bg=>mix(bg,c.border,1-(1-most)**2));
+    set(rule,'--cs-accent',hex(readable(c.accent,[...bgs,...crossed],goal)));tintOn(rule,[...bgs,...crossed]);
+   }else{
+    const base=c[on]||c.canvas,to=on==='hero'?c.surface:c.hero;
+    set(rule,'background-image',recolor(image,x=>[...mix(base,to,below?Math.min(1,distance(x.slice(0,3),below)/20):1),x[3]]));
+   }
+  }
+ }
+ function logos(id){
+  const dark=id&&/-(dim|dark|oled)$/.test(id);
+  for(const img of document.querySelectorAll('img[data-cs-light-src],img[data-cs-dark-src]')){
+   if(!sources.has(img))sources.set(img,img.getAttribute('src'));
+   const want=(id&&img.getAttribute(dark?'data-cs-dark-src':'data-cs-light-src'))||sources.get(img);
+   if(want!==img.getAttribute('src'))img.setAttribute('src',want);
+  }
  }
  /* Run fn against the original page: palette off and transitions frozen, restored before the next paint. */
  function original(fn){
@@ -229,12 +321,13 @@ function init(){
    const sel='html[data-cs-palette] [data-cs-auto-foreground="'+role+'"]';
    css.push(sel+',html[data-cs-palette][data-cs-auto-foreground="'+role+'"]{color:var(--cs-'+role+') !important}');
   }
+  css.push('html[data-cs-palette] [data-cs-auto-foreground]::placeholder{color:var(--cs-muted) !important;opacity:1 !important}');
   css.push('details[data-cs-auto-control]{position:fixed;right:1rem;bottom:1rem;z-index:1000;max-width:min(23rem,calc(100vw - 2rem));background:var(--cs-surface,#fff);color:var(--cs-text,#17202a);border:1px solid currentColor;border-radius:.6rem;padding:.65rem;box-shadow:0 2px 12px #0002;font:inherit}');
   css.push('details[data-cs-auto-control] summary{cursor:pointer;min-height:24px}details[data-cs-auto-control] select{max-width:100%}');
   style.textContent=css.join('\n');document.head.append(style);
   sheet=style.sheet;
   if(!sheet||!sheet.cssRules.length)throw Error('Auto styling unavailable');
-  tintRule=sheet.cssRules[1];
+  paintRule=sheet.cssRules[1];
   original(()=>{
    const list=read([root]);
    result=infer(sample(list));primary=parse(result.primary);
@@ -249,9 +342,9 @@ function init(){
   for(const el of [root,...document.querySelectorAll(marked)])clear(el);
   console.warn('ChromaShift Auto could not infer a theme',err);return;
  }
- document.addEventListener('chromashift:change',tint);
+ document.addEventListener('chromashift:change',paint);
  api.registerBrand(modes.map(m=>'brand-'+m));
- tint();
+ paint();
  if(!document.querySelector('[data-cs-selector]')&&config.mount!=='false'){
   const panel=document.createElement('details');panel.dataset.csAutoControl='';
   const summary=document.createElement('summary');summary.textContent='Appearance';
@@ -269,7 +362,7 @@ function init(){
   const fresh=tops.filter(n=>!n.parentElement.closest(keep)&&info.has(n.parentElement));
   if(!fresh.length)return;
   original(()=>{for(const [el,d] of read(fresh))map(el,d)});
-  tint();
+  paint();
  }).observe(document.body,{childList:true,subtree:true});
  window.ChromaShiftAuto=Object.freeze({brand:Object.freeze(result),palette:mode=>palette(result.primary,mode)});
  document.dispatchEvent(new CustomEvent('chromashift:inferred',{detail:result}));

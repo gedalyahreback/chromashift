@@ -75,15 +75,15 @@ async function contrast(page){
   const out=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   while(walk.nextNode()){
    const node=walk.currentNode,el=node.parentElement;
-   if(!node.data.trim()||el.closest('script,style,select,.cs-sr-only')||!el.checkVisibility())continue;
+   if(!node.data.trim()||el.closest('script,style,select,.cs-sr-only,.headline')||!el.checkVisibility())continue;
    const range=document.createRange();range.selectNodeContents(node);
    for(const r of range.getClientRects())if(r.width>8&&r.height>6)out.push({text:node.data.trim().slice(0,40),color:getComputedStyle(el).color,kept:!!el.closest('[data-original]')&&!el.closest('.card'),x:r.x+scrollX+2,y:r.y+scrollY+2,w:r.width-6,h:r.height-4});
   }
-  for(const el of document.querySelectorAll('input')){const r=el.getBoundingClientRect();out.push({text:'input',color:getComputedStyle(el).color,kept:!!el.closest('[data-original]'),x:r.x+scrollX+4,y:r.y+scrollY+4,w:r.width-8,h:r.height-8})}
+  for(const el of document.querySelectorAll('input')){const r=el.getBoundingClientRect();out.push({text:el.value?'input':'placeholder',color:getComputedStyle(el,el.value?null:'::placeholder').color,kept:!!el.closest('[data-original]'),x:r.x+scrollX+4,y:r.y+scrollY+4,w:r.width-8,h:r.height-8})}
   return out;
  });
  // Constructed sheets are not subject to style-src, so this measurement also works on the CSP fixture.
- await page.evaluate(()=>{const s=new CSSStyleSheet();s.replaceSync('*,*::before,*::after{-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important;caret-color:transparent!important;transition:none!important}');document.adoptedStyleSheets=[s]});
+ await page.evaluate(()=>{const s=new CSSStyleSheet();s.replaceSync('*,*::before,*::after,*::placeholder{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-decoration-color:transparent!important;caret-color:transparent!important;transition:none!important}');document.adoptedStyleSheets=[s]});
  const png=(await page.screenshot({fullPage:true})).toString('base64');
  await page.evaluate(()=>{document.adoptedStyleSheets=[]});
  const lab=await page.context().newPage();
@@ -113,7 +113,8 @@ const fixtures={
  dark:{primary:[56,189,248],confidence:'high'},
  nobrand:{primary:[88,100,115],confidence:'fallback'},
  media:{primary:[15,118,110],confidence:'high'},
- status:{primary:[29,78,216],confidence:'high'}
+ status:{primary:[29,78,216],confidence:'high'},
+ gradients:{primary:[15,118,110],confidence:'high'}
 };
 for(const [name,expected] of Object.entries(fixtures)){
  test(name+': infers the expected color and registers six modes without problems',async t=>{
@@ -151,7 +152,7 @@ test('the six modes paint the canvas they promise',async t=>{
 });
 
 test('alerts, status colors and images look the same in every mode',async t=>{
- for(const [name,sel] of [['status.html','[data-original]'],['media.html','[data-original]>:not(.card)']]){
+ for(const [name,sel] of [['status.html','[data-original]'],['media.html','[data-original]>:not(.card)'],['gradients.html','[data-original]']]){
   const page=await open(t,name),shots=()=>page.locator('[data-original],#img,#svg').evaluateAll(els=>els.filter(e=>!e.querySelector('.card')).map((e,i)=>e.setAttribute('data-shot',i))).then(async()=>{
    const out=[];for(const l of await page.locator('[data-shot]').all()){
      // Inset images: their antialiased or transparent edges blend with the recolored page around them.
@@ -159,7 +160,7 @@ test('alerts, status colors and images look the same in every mode',async t=>{
      out.push((await page.screenshot({clip:{x:b.x+inset,y:b.y+inset,width:b.width-2*inset,height:b.height-2*inset}})).toString('base64'));
     }return out});
   const before=await colors(page,sel),pixels=await shots();
-  assert.ok(pixels.length>=4);
+  assert.ok(pixels.length>=(name==='gradients.html'?2:4));
   for(const m of modes){
    await mode(page,'brand-'+m);
    assert.deepEqual(await colors(page,sel),before,name+' '+m);
@@ -338,4 +339,82 @@ test('a modal backdrop stays translucent',async t=>{
 test('status text without a role stays readable when a preset palette is chosen instead',async t=>{
  const page=await open(t,'status.html');
  for(const id of ['neutral-dark','purple-sepia','teal-contrast']){await mode(page,id);await assertReadable(page,id)}
+});
+
+const background=(page,sel)=>page.evaluate(q=>{const s=getComputedStyle(document.querySelector(q));return {image:s.backgroundImage,color:s.backgroundColor}},sel);
+const parts=image=>image.replace(/(?:rgba?|oklch|oklab|color)\([^()]*\)/g,'C');
+
+test('gradients keep their shape and take the palette colors',async t=>{
+ const page=await open(t,'gradients.html'),before={};
+ for(const q of ['body','#grid','#soft','#brand','#warm','#cta'])before[q]=(await background(page,q)).image;
+ for(const m of ['light','sepia','dim','dark']){
+  await mode(page,'brand-'+m);
+  for(const q of ['body','#grid','#soft'])assert.equal(parts((await background(page,q)).image),parts(before[q]),q+' '+m);
+  for(const q of ['body','#grid'])assert.notEqual((await background(page,q)).image,before[q],q+' '+m);
+ }
+ for(const q of ['#brand','#warm','#cta'])assert.equal(parts((await background(page,q)).image),parts(before[q]),q);
+});
+
+test('OLED Black and High Contrast drop glows and textures; High Contrast also flattens brand gradients',async t=>{
+ const page=await open(t,'gradients.html');
+ await mode(page,'brand-oled');
+ for(const q of ['body','#grid','#soft'])assert.equal((await background(page,q)).image,'none',q);
+ assert.equal((await background(page,'body')).color,'rgb(0, 0, 0)');
+ assert.notEqual((await background(page,'#brand')).image,'none');
+ await mode(page,'brand-contrast');
+ for(const q of ['body','#grid','#soft','#brand','#warm','#modern','#cta','#headline'])assert.equal((await background(page,q)).image,'none',q);
+});
+
+test('gradient text is readable along its whole length',async t=>{
+ const page=await open(t,'gradients.html');
+ for(const id of [...modes.map(m=>'brand-'+m),'purple-dark','neutral-light']){
+  await mode(page,id);
+  // Paint the headline's own gradient as a box, then compare its pixels with the backdrop.
+  const min=await page.evaluate(async()=>{
+   const el=document.querySelector('#headline'),s=getComputedStyle(el),lum=p=>[.2126,.7152,.0722].reduce((a,w,i)=>{const v=p[i]/255;return a+w*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0);
+   const g=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),px=c=>{g.fillStyle=c;g.fillRect(0,0,1,1);return g.getImageData(0,0,1,1).data};
+   const bg=lum(px(getComputedStyle(document.body).backgroundColor));
+   const stops=s.backgroundImage==='none'?[s.webkitTextFillColor]:s.backgroundImage.match(/(?:rgba?|oklch|oklab|color)\([^()]*\)/g);
+   return Math.min(...stops.map(c=>lum(px(c))).map(l=>(Math.max(l,bg)+.05)/(Math.min(l,bg)+.05)));
+  });
+  assert.ok(min>=(id.endsWith('contrast')?7:4.48),id+' '+min);
+ }
+});
+
+test('gradients stay readable when a preset palette is chosen instead',async t=>{
+ const page=await open(t,'gradients.html');
+ for(const id of ['neutral-dark','purple-sepia','teal-contrast','indigo-oled','blue-light']){await mode(page,id);await assertReadable(page,id)}
+});
+
+test('a gradient added after load is recolored too',async t=>{
+ const page=await open(t,'light.html');
+ await mode(page,'brand-dark');
+ await page.evaluate(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<div id="late" style="background:linear-gradient(#fde68a,#fcd34d);padding:20px">Late gradient</div>'));
+ await assertReadable(page,'brand-dark');
+ assert.match((await background(page,'#late')).image,/^linear-gradient/);
+});
+
+test('a logo with light and dark versions follows the palette and returns to the original',async t=>{
+ const svg=c=>"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Crect width='9' height='9' fill='"+c+"'/%3E%3C/svg%3E";
+ const page=await custom(t,base,`<main><img id="logo" alt="Logo" src="${svg('red')}" data-cs-light-src="${svg('black')}" data-cs-dark-src="${svg('white')}"></main>`);
+ const src=()=>page.evaluate(()=>document.querySelector('#logo').getAttribute('src'));
+ for(const [id,want] of [['brand-dark','white'],['brand-oled','white'],['brand-light','black'],['neutral-contrast','black'],['original','red']]){await mode(page,id);assert.equal(await src(),svg(want),id)}
+});
+
+test('manual gradient variables are readable in all 30 preset palettes',async t=>{
+ const page=await open(t,'light.html');
+ const low=await page.evaluate(()=>{
+  const lum=p=>[.2126,.7152,.0722].reduce((a,w,i)=>{const v=p[i]/255;return a+w*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0);
+  const box=document.createElement('p');document.querySelector('main').append(box);
+  const g=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),px=v=>{box.style.setProperty('border-left-color','var('+v+')');g.clearRect(0,0,1,1);g.fillStyle=getComputedStyle(box).borderLeftColor;g.fillRect(0,0,1,1);return lum(g.getImageData(0,0,1,1).data)};
+  const ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),out=[];
+  for(const id of ChromaShift.ids){
+   ChromaShift.set(id);const goal=id.endsWith('contrast')?7:4.5,text=px('--cs-gradient-text');
+   for(const v of ['--cs-gradient-from','--cs-gradient-to'])if(ratio(text,px(v))<goal-.05)out.push(id+' '+v);
+   if(ratio(px('--cs-text'),px('--cs-glow'))<goal-.05)out.push(id+' glow');
+   if(px('--cs-gradient-from')===px('--cs-gradient-to')&&!id.endsWith('contrast'))out.push(id+' flat');
+  }
+  return out;
+ });
+ assert.deepEqual(low,[]);
 });

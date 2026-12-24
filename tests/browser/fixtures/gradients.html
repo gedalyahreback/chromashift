@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kinds of gradient</title>
+<style>:root{--brand-primary:#0f766e}
+body{margin:0;color:#1c1c1c;font:16px/1.5 sans-serif;background:#f4f8f8 radial-gradient(ellipse at 20% 0%,#d5e8ea 0,transparent 40rem)}
+main{padding:24px;display:grid;gap:14px}main>*{margin:0}
+.grid{background-image:linear-gradient(90deg,#0f766e1a 1px,transparent 1px),linear-gradient(#0f766e1a 1px,transparent 1px);background-size:12px 12px;padding:20px}
+.soft{background:linear-gradient(#ffffff,#eef3f3);padding:20px}
+.brand{background:linear-gradient(90deg,#134e4a,#0f766e);color:#fff;padding:24px}.brand a{color:#a7f3d0}
+.warm{background:linear-gradient(120deg,#fde68a,#f59e0b 60%,#f97316);padding:24px}
+.modern{background:linear-gradient(to right in oklab,oklch(0.5 0.15 270),oklch(0.55 0.18 330));color:#fff;padding:24px}
+.cta{background-image:linear-gradient(#14857b,#0f766e);color:#fff;border:0;padding:12px 20px}
+.headline{background:linear-gradient(90deg,#0f766e,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:32px}
+.photo{background:linear-gradient(#0009,#0009),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23456'/%3E%3C/svg%3E");color:#fff;padding:24px}
+.alert{background:linear-gradient(#fee2e2,#fecaca);color:#7f1d1d;padding:12px}
+input{background:#fff;color:#222;border:1px solid #888;padding:8px;width:240px}input::placeholder{color:#767676}
+.card{background:#fff;color:#1c1c1c;padding:12px}</style>
+<script defer src="/dist/chromashift-auto.js"></script></head><body><main>
+<p>Page glow with <a href="#1">a link</a></p>
+<div class="grid" id="grid">Fine grid with <a href="#2">a link on it</a></div>
+<section class="soft" id="soft">Soft neutral gradient</section>
+<div class="brand" id="brand">Brand gradient, own text <a href="#3">and link</a><div class="card">Card on a gradient</div></div>
+<div class="warm" id="warm">Warm gradient, inherited text</div>
+<div class="modern" id="modern">Modern color syntax</div>
+<p><button class="cta" id="cta">Gradient button</button></p>
+<h2 class="headline" id="headline">Gradient headline</h2>
+<div class="photo" id="photo" data-original>Text over a photo</div>
+<div class="alert" id="alert" role="alert" data-original>Alert with a gradient</div>
+<input id="field" placeholder="Search the directory" aria-label="Search">
+</main></body></html>
