@@ -262,8 +262,10 @@ function init(){
   if(!Object.values(c).every(Boolean))return;
   const mode=id.split('-').pop(),goal=mode==='contrast'?7:4.5,flat=mode==='contrast'||mode==='oled';
   const bgs=[c.canvas,c.surface,c.hero],set=(rule,k,v)=>rule.style.setProperty(k,v,k.startsWith('--')?'':'important');
-  const tintOn=(rule,on)=>{for(const {name,color} of tints.values())set(rule,'--cs-auto-'+name,hex(readable(color,on,goal)))};
-  tintOn(paintRule,bgs);
+  const tintOn=(rule,on,goal)=>{for(const {name,color} of tints.values())set(rule,'--cs-auto-'+name,hex(readable(color,on,goal)))};
+  // Blending rounds differently per browser, so colors that only just pass get some room on a gradient.
+  const onGradient=(rule,on)=>{set(rule,'--cs-accent',hex(readable(c.accent,on,goal+.15)));tintOn(rule,on,goal+.15)};
+  tintOn(paintRule,bgs,goal);
   for(const {kind,image,stops,on,rule,below,name} of gradients.values()){
    rule.style.cssText='';
    if(kind==='brand'){
@@ -282,10 +284,11 @@ function init(){
     set(rule,'background-image',recolor(image,x=>[...c.border,x[3]]));
     // Text can cross the lines, so links and colored text on a texture also have to clear those.
     const most=Math.max(...stops.map(x=>x[3])),crossed=bgs.map(bg=>mix(bg,c.border,1-(1-most)**2));
-    set(rule,'--cs-accent',hex(readable(c.accent,[...bgs,...crossed],goal)));tintOn(rule,[...bgs,...crossed]);
+    onGradient(rule,[...bgs,...crossed]);
    }else{
     const base=c[on]||c.canvas,to=on==='hero'?c.surface:c.hero;
     set(rule,'background-image',recolor(image,x=>[...mix(base,to,below?Math.min(1,distance(x.slice(0,3),below)/20):1),x[3]]));
+    onGradient(rule,bgs);
    }
   }
  }
