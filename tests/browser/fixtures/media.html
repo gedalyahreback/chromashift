@@ -3,9 +3,11 @@
 .grad{background:linear-gradient(90deg,#fde68a,#fcd34d);padding:32px}
 .grad-dark{background:linear-gradient(90deg,#134e4a,#0f766e);color:#fff;padding:32px}
 .pattern{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ddd'/%3E%3C/svg%3E");padding:32px}
+.mixed{background:linear-gradient(#0009,#0009),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23456'/%3E%3C/svg%3E");color:#fff;padding:32px}
 .card{background:#fff;padding:12px}button{background:#0f766e;color:#fff;border:0;padding:12px}</style>
-<script defer src="/dist/chromashift-auto.js"></script></head><body><main><div class="grad" data-original><h2>Light gradient, inherited text</h2></div>
-<div class="grad-dark" data-original><h2>Dark gradient, own text</h2><div class="card">Card on gradient</div></div>
+<script defer src="/dist/chromashift-auto.js"></script></head><body><main><div class="grad"><h2>Light gradient, inherited text</h2></div>
+<div class="grad-dark"><h2>Dark gradient, own text</h2><div class="card">Card on gradient</div></div>
+<div class="mixed" data-original>Tint over a photo</div>
 <div class="pattern" data-original><p>Transparent pattern, inherited text</p></div>
 <p>Body text <button>Go</button></p>
 <img id="img" alt="" width="60" height="40" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40'%3E%3Crect width='60' height='40' fill='%23c2410c'/%3E%3C/svg%3E">

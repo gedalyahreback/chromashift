@@ -80,7 +80,7 @@ Demo: run the build, then serve the repo and visit `/examples/auto.html`. It con
 `npm run test:browser` drives the built bundle in Chromium against local fixture pages: a light site with CSS variables, a dark site, a site with no usable brand color, gradients and images, and status or alert colors. It checks:
 
 - the inferred color and confidence, and that all six modes register;
-- text contrast measured from rendered pixels in every mode: 4.5:1, or 7:1 in High Contrast. Alerts and gradients keep their original colors, so they are held to 4.5:1 in every mode;
+- text contrast measured from rendered pixels in every mode: 4.5:1, or 7:1 in High Contrast. Alerts and text over photos keep their original colors, so they are held to 4.5:1 in every mode;
 - that loading the script, and returning from any mode, restores every computed style exactly;
 - that alerts, status colors and images look the same in every mode;
 - keyboard-only use of the Appearance control, and restoring a saved mode;
@@ -91,7 +91,29 @@ Demo: run the build, then serve the repo and visit `/examples/auto.html`. It con
 
 Auto reads hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`, `lab()`, `lch()` and `color()` (sRGB, linear sRGB and Display P3). Brand variables may also hold named colors. Inference samples the first 1,200 elements; mapping covers the whole page and content added later.
 
-Alerts, live regions, `aria-invalid` fields and anything marked `data-cs-ignore` are never recolored. Neither are gradients, background images and unrecognized colored boxes. If such an element is see-through, it keeps its original backdrop so it stays readable on a dark page. Other colored text keeps its hue and changes only as far as contrast needs.
+Alerts, live regions, `aria-invalid` fields and anything marked `data-cs-ignore` are never recolored. Neither are background images and unrecognized colored boxes. If such an element is see-through, it keeps its original backdrop so it stays readable on a dark page. Other colored text keeps its hue and changes only as far as contrast needs.
+
+### Gradients
+
+Auto keeps a gradient's angles, positions and sizes and changes only its colors:
+
+| Kind | Light, Sepia, Dim, Dark | OLED Black | High Contrast |
+| --- | --- | --- | --- |
+| Texture: lines or dots at 20% opacity or less | Palette border color, same opacity | Removed | Removed |
+| Glow: colors close to the background behind them | Palette hero color over the background | Removed | Removed |
+| Brand: one layer of solid, stronger colors | Each color shifted until one text color is readable along the whole gradient | Same, darker | Solid action color |
+| Gradient text | Each color shifted until readable on the page | Same | Solid text color |
+| Mixed with an image, see-through and strong, several strong layers, or inside an alert | Left alone | Left alone | Left alone |
+
+For your own CSS, `src/components.css` provides `--cs-glow`, `--cs-texture`, and a readable pair from `--cs-gradient-from` to `--cs-gradient-to` with `--cs-gradient-text` on top. They are defined only while a palette is active, so give each one a fallback: `var(--cs-glow, #142b44)`.
+
+### Logos
+
+Give an `<img>` a version for light palettes, dark palettes, or both. The original `src` returns with the original styling. `srcset` and `<picture>` are not switched.
+
+```html
+<img src="logo.png" data-cs-light-src="logo-dark.png" data-cs-dark-src="logo-white.png" alt="Company">
+```
 
 ### Content security policy
 
@@ -108,8 +130,8 @@ Generate a new nonce for every response. Without a nonce (or `'unsafe-inline'`) 
 
 ### Known limits
 
-- Tested in Chromium only, on synthetic pages. Firefox, Safari, WordPress themes and framework sites are untested.
-- Not mapped: shadow DOM, pseudo-element colors, SVG, iframes, borders, placeholders, and `color(rec2020)` or other wide-gamut spaces. Logos are not sampled.
+- Tested on synthetic pages. WordPress themes and framework sites are untested.
+- Not mapped: shadow DOM, pseudo-element colors, SVG, iframes, borders, and `color(rec2020)` or other wide-gamut spaces. Logos are not sampled.
 - Changes to existing elements are not tracked: a class added later that turns text red, or a stylesheet that loads after Auto, is not picked up.
 - Host rules that use `!important` with higher specificity win over Auto. Hover and active background changes on mapped elements are hidden while a mode is active.
 - Very pale tinted boxes without an alert role are treated as neutral surfaces and lose their tint.
@@ -124,6 +146,7 @@ npm ci                            # dev dependency: Playwright only
 npx playwright install chromium   # once, if no matching browser is installed
 npm test                          # Node: parser, palettes, engine
 npm run test:browser              # builds the bundle, then runs Chromium
+BROWSER=firefox npm run test:browser   # or webkit, the engine behind Safari
 npm run build:auto                # writes dist/chromashift-auto.js (not committed)
 ```
 

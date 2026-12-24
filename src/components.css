@@ -12,3 +12,10 @@ html[data-cs-palette] [data-cs-selector]{background:var(--cs-surface);color:var(
 html[data-cs-palette] [data-cs-selector] :is(select,button){background:var(--cs-surface);color:var(--cs-text);border-color:var(--cs-accent)}
 [data-cs-selector] :focus-visible,.cs-action:focus-visible,.cs-link:focus-visible{outline:2px solid var(--cs-accent,currentColor);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){[data-cs-selector] *{transition:none!important;animation:none!important}}
+/* For your own CSS: var(--cs-glow), var(--cs-texture), and a brand gradient from --cs-gradient-from to --cs-gradient-to with --cs-gradient-text on it. */
+html[data-cs-palette]{--cs-glow:var(--cs-hero);--cs-texture:color-mix(in srgb,var(--cs-border) 25%,transparent);--cs-gradient-from:var(--cs-action);--cs-gradient-to:color-mix(in srgb,var(--cs-action) 78%,#000);--cs-gradient-text:var(--cs-action-text)}
+html:is([data-cs-palette$="-dim"],[data-cs-palette$="-dark"],[data-cs-palette$="-oled"]){--cs-gradient-to:color-mix(in srgb,var(--cs-action) 78%,#fff)}
+html:is([data-cs-palette$="-oled"],[data-cs-palette$="-contrast"]){--cs-glow:var(--cs-canvas);--cs-texture:transparent}
+html[data-cs-palette$="-contrast"]{--cs-gradient-to:var(--cs-action)}
+/* These presets put white text on their action color, so the second stop darkens instead. */
+html:is([data-cs-palette="purple-dark"],[data-cs-palette="purple-oled"],[data-cs-palette="indigo-dark"],[data-cs-palette="indigo-oled"]){--cs-gradient-to:color-mix(in srgb,var(--cs-action) 78%,#000)}

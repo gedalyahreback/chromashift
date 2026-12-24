@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {infer,parse,palette,ratio,modes}=require('../src/auto.js');
+const {infer,parse,palette,ratio,modes,gradientKind,fitGradient,recolor}=require('../src/auto.js');
 test('brand inference favors weighted recurring UI colors over neutrals and incidental decoration',()=>{
  const result=infer([{color:[255,255,255],weight:100},{color:[122,20,62],weight:12},{color:[126,24,60],weight:6},{color:[70,190,150],weight:1}]);
  assert.equal(result.primary,'#7b153d');assert.equal(result.confidence,'high');
@@ -52,4 +52,26 @@ test('parser understands every color form browsers report, and only opaque ones'
   ['color(srgb 1 0.5 0)',[255,127.5,0]],['color(srgb-linear 1 0.2140 0)',[255,127.5,0]],['color(display-p3 0.5 0.5 0.5)',[127.5,127.5,127.5]],['color(display-p3 0.9175 0.2003 0.1386)',[255,0,0]]
  ])near(input,expected);
  for(const input of ['transparent','#7c143e80','rgb(1 2 3 / 50%)','hsl(1 2% 3% / 0.5)','oklch(0.5 0.1 20 / 0)','color(rec2020 1 0 0)','222 47% 11%','var(--x)','rgb(1 2)','',null])assert.equal(parse(input),null,String(input));
+});
+
+test('brand gradients end up readable at every point, whatever the colors',()=>{
+ const seeds=['#ff0000','#00ff00','#0000ff','#ffff00','#ffffff','#000000','#7f7f7f','#f97316'].map(parse);
+ for(const a of seeds)for(const b of seeds)for(const mode of modes){
+  const {text,stops}=fitGradient([[...a,1],[...b,1]],mode);
+  for(let i=0;i<=40;i++){const at=stops[0].map((v,k)=>v+(stops[1][k]-v)*i/40);assert.ok(ratio(at,text)>=4.45,[a,b,mode,i].join(' '))}
+ }
+});
+test('gradient kinds are told apart, and anything mixed with an image is left alone',()=>{
+ const white=[255,255,255],kind=(image,below=white,clip)=>gradientKind(image,below,clip)?.kind;
+ assert.equal(kind('linear-gradient(90deg, rgba(87, 137, 181, 0.1) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(87, 137, 181, 0.1) 1px, rgba(0, 0, 0, 0) 1px)'),'texture');
+ assert.equal(kind('radial-gradient(at 20% 0%, rgb(20, 43, 68) 0px, rgba(0, 0, 0, 0) 720px)',[7,20,33]),'glow');
+ assert.equal(kind('linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))'),'brand');
+ assert.equal(kind('linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))',white,true),'text');
+ for(const image of ['none','url("a.png")','linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("a.png")','linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8))','linear-gradient(color(rec2020 1 0 0), rgb(0, 0, 255))'])assert.equal(kind(image),undefined,image);
+});
+test('recoloring keeps angles, positions and transparency',()=>{
+ const to=c=>[1,2,3,c[3]];
+ assert.equal(recolor('linear-gradient(90deg, rgb(9, 9, 9) 10%, rgba(0, 0, 0, 0) 40px)',to),'linear-gradient(90deg, rgb(1, 2, 3) 10%, rgba(0, 0, 0, 0) 40px)');
+ assert.equal(recolor('linear-gradient(to right in oklab, oklch(0.5 0.1 20) 0%, rgb(9, 9, 9) 100%)',to),'linear-gradient(to right, rgb(1, 2, 3) 0%, rgb(1, 2, 3) 100%)');
+ assert.equal(recolor('linear-gradient(in oklch longer hue, rgb(9, 9, 9), rgb(8, 8, 8))',to),'linear-gradient( rgb(1, 2, 3), rgb(1, 2, 3))');
 });
