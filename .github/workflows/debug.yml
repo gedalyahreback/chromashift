@@ -1,0 +1,24 @@
+name: Debug
+on:
+  push:
+    branches: [claude/debug-transitions]
+permissions:
+  contents: read
+jobs:
+  d:
+    name: ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build:auto && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node debug.mjs ${{ matrix.browser }}
