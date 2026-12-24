@@ -3,16 +3,54 @@
 "use strict";
 const modes=['light','sepia','dim','dark','oled','contrast'];
 const tokens=['canvas','surface','hero','text','muted','border','action','action-text','accent'];
-const parse=s=>{
- if(typeof s!=='string')return null;
- if(/^#[\da-f]{3}$/i.test(s))s='#'+s.slice(1).split('').map(c=>c+c).join('');
- if(/^#[\da-f]{6}$/i.test(s))return s.slice(1).match(/../g).map(x=>parseInt(x,16));
- const m=s.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i);
- return m&&(!m[4]||Number(m[4])===1)?m.slice(1,4).map(Number):null;
+const encode=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;
+const decode=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+const apply=(m,v)=>m.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const fromLinear=v=>v.map(x=>encode(Math.max(0,Math.min(1,x)))*255);
+const polar=([l,c,h])=>[l,c*Math.cos(h*Math.PI/180),c*Math.sin(h*Math.PI/180)];
+const spaces={
+ rgb:v=>v,
+ hsl:([h,s,l])=>[0,8,4].map(n=>{const k=(((n+h/30)%12)+12)%12;return 255*(l/100-s/100*Math.min(l/100,1-l/100)*Math.max(-1,Math.min(k-3,9-k,1)))}),
+ oklab:([l,a,b])=>fromLinear(apply([[4.0767416621,-3.3077115913,.2309699292],[-1.2684380046,2.6097574011,-.3413193965],[-.0041960863,-.7034186147,1.7076147010]],
+  [l+.3963377774*a+.2158037573*b,l-.1055613458*a-.0638541728*b,l-.0894841775*a-1.2914855480*b].map(x=>x**3))),
+ lab:([l,a,b])=>{
+  const y=(l+16)/116,f=t=>t**3>216/24389?t**3:(116*t-16)*27/24389;
+  return fromLinear(apply([[3.1341359570,-1.6173863322,-.4906619460],[-.9787955029,1.9162545673,.0334427312],[.0719553799,-.2289768264,1.4053860583]],[f(y+a/500)*.9642956764,f(y),f(y-b/200)*.8251046025]));
+ },
+ oklch:v=>spaces.oklab(polar(v)),lch:v=>spaces.lab(polar(v)),
+ srgb:v=>v.map(x=>x*255),'srgb-linear':fromLinear,
+ 'display-p3':v=>fromLinear(apply([[1.2249401763,-.2249401763,0],[-.0420569547,1.0420569547,0],[-.0196375546,-.0786360456,1.0982736001]],v.map(decode)))
 };
+// What 100% means for each channel.
+const full={rgb:[255,255,255],hsl:[1,100,100],oklab:[1,.4,.4],oklch:[1,.4,1],lab:[100,125,125],lch:[100,150,1]};
+const units={deg:1,grad:.9,rad:180/Math.PI,turn:360};
+/* Any CSS color a browser reports, as [r,g,b,alpha]; null when it is not one we understand. */
+const parseAlpha=s=>{
+ if(typeof s!=='string')return null;
+ s=s.trim().toLowerCase();
+ if(s==='transparent')return [0,0,0,0];
+ if(/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.test(s)){
+  const h=s.length<6?s.slice(1).replace(/./g,'$&$&'):s.slice(1),v=h.match(/../g).map(x=>parseInt(x,16));
+  return [...v.slice(0,3),v.length>3?v[3]/255:1];
+ }
+ const m=s.match(/^(rgb|hsl|oklab|oklch|lab|lch|color)a?\(([^()]*)\)$/);
+ if(!m)return null;
+ const parts=m[2].replace('/',' ').trim().split(/[\s,]+/);
+ const space=m[1]==='color'?parts.shift():m[1];
+ if(!Object.hasOwn(spaces,space)||parts.length<3||parts.length>4)return null;
+ const v=parts.map((t,i)=>{
+  if(t==='none')return 0;
+  const n=t.match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg|grad|rad|turn)?$/);
+  if(!n)return NaN;
+  return n[1]*(n[2]==='%'?(i===3?1:full[space]?.[i]??1)/100:n[2]?units[n[2]]:1);
+ });
+ if(v.some(Number.isNaN))return null;
+ return [...spaces[space](v.slice(0,3)).map(x=>Math.max(0,Math.min(255,x))),v.length>3?Math.max(0,Math.min(1,v[3])):1];
+};
+const parse=s=>{const c=parseAlpha(s);return c&&c[3]===1?c.slice(0,3):null};
 const hex=c=>'#'+c.map(n=>Math.round(Math.max(0,Math.min(255,n))).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const lum=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const lum=c=>c.map(v=>decode(v/255)).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
 const black=[0,0,0],white=[255,255,255];
 const chroma=c=>Math.max(...c)-Math.min(...c);
@@ -61,66 +99,128 @@ const scriptNonce=document.currentScript?.nonce;
 function init(){
  const api=window.ChromaShift,root=document.documentElement;
  if(document.querySelector('style[data-cs-auto]'))return;
- // Avoid inferring our own existing palette from a saved visitor preference.
- const prior=root.getAttribute('data-cs-palette');
- root.removeAttribute('data-cs-palette');
- const styles=new Map(),samples=[],elements=[];
- const excluded='script,style,link,meta,noscript,template,img,picture,svg,canvas,video,iframe,object,embed,[data-cs-selector],[data-cs-ignore],[role=alert],[role=status],[aria-live],[aria-invalid=true]';
+ const skip='script,style,link,meta,noscript,template,img,picture,svg,canvas,video,iframe,object,embed,[data-cs-selector],[data-cs-auto-control]';
+ // Status regions and opted-out content: never recolored, only shielded from the colors around them.
+ const keep='[data-cs-ignore],[role=alert],[role=status],[aria-live],[aria-invalid=true]';
  const interactive='button,[role=button],input[type=submit],input[type=button],a[class*="button"],a[class*="btn"]';
- const tree=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT,{acceptNode(el){return el.matches(excluded)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
- function record(el){
-  const s=getComputedStyle(el),bg=parse(s.backgroundColor),fg=parse(s.color);
-  if(s.display==='none'||s.visibility==='hidden'||s.opacity==='0')return false;
-  const decorated=s.backgroundImage!=='none';
-  const control=el.matches(interactive),link=el.matches('a[href]');
-  const semantic=el.matches('header,nav,main,section,article,aside,footer');
-  styles.set(el,{bg,fg,decorated,control,link,semantic,s});
-  if(!decorated&&bg)samples.push({color:bg,weight:control?12:semantic?6:1});
-  if(fg&&link)samples.push({color:fg,weight:4});
-  return true;
+ const marks=['background','foreground','keep'].map(k=>'data-cs-auto-'+k),marked=marks.map(a=>'['+a+']').join();
+ // Per element: original backdrop color (null if unknown), text color, and the mapped surface its text sits on.
+ const info=new WeakMap();
+ const kept=new Map(),tints=new Map();
+ let result,primary,sheet,tintRule;
+ const near=c=>distance(c,primary)<80;
+ const add=css=>sheet.insertRule(css,sheet.cssRules.length);
+ const clear=el=>marks.forEach(a=>el.removeAttribute(a));
+
+ function measure(el,parent){
+  const s=getComputedStyle(el),raw=parseAlpha(s.backgroundColor),alpha=raw?raw[3]:1,fg=parseAlpha(s.color);
+  const decorated=s.backgroundImage!=='none'||!raw;
+  let below=parent?parent.back:null;
+  if(el===root)below=/dark/.test(s.colorScheme)&&fg&&lum(fg.slice(0,3))>.5?[18,18,18]:white;
+  const own=!raw||!alpha?null:alpha===1?raw.slice(0,3):below&&mix(below,raw.slice(0,3),alpha);
+  return {
+   parent,decorated,alpha,own,fg,color:s.color,
+   back:decorated||(alpha&&!own)?null:own||below,
+   floating:/fixed|absolute/.test(s.position),
+   hidden:s.display==='none'||s.visibility==='hidden'||s.opacity==='0',
+   keep:el.matches(keep),control:el.matches(interactive),link:el.matches('a[href]'),
+   semantic:el.matches('header,nav,main,section,article,aside,footer'),on:null,text:null
+  };
  }
- let result,style;
- try{
-  record(root);record(document.body);elements.push(root,document.body);
-  let el,visited=0;
-  while(visited++<1200&&(el=tree.nextNode()))if(record(el))elements.push(el);
+ /* Read original colors for whole subtrees. Nothing is written here, so styles are computed once. */
+ function read(roots){
+  const list=[];
+  const visit=el=>{const d=measure(el,info.get(el.parentElement));info.set(el,d);list.push([el,d]);return d};
+  for(const top of roots){
+   if(top===root){visit(root);if(visit(document.body).keep)continue}
+   else if(top.matches(skip)||visit(top).keep)continue;
+   const tree=document.createTreeWalker(top===root?document.body:top,NodeFilter.SHOW_ELEMENT,{acceptNode:el=>el.matches(skip)||el.parentElement.matches(keep)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+   while(tree.nextNode())visit(tree.currentNode);
+  }
+  return list;
+ }
+ function sample(list){
+  const samples=[];
+  for(const [,d] of list.slice(0,1200)){
+   if(d.hidden||d.keep)continue;
+   if(!d.decorated&&d.alpha===1)samples.push({color:d.own,weight:d.control?12:d.semantic?6:1});
+   // Links in the browser's default blue say nothing about the brand.
+   if(d.link&&d.fg&&d.fg[3]===1&&!['0,0,238','158,158,255'].includes(d.fg.slice(0,3).join()))samples.push({color:d.fg.slice(0,3),weight:4});
+  }
   // Read conventional declared tokens fairly strongly; only accept actual color values.
-  const rs=getComputedStyle(root);
+  const rs=getComputedStyle(root),pen=document.createElement('canvas').getContext('2d');
   for(const key of ['--brand-primary','--brand-color','--primary-color','--color-primary','--wp--preset--color--primary']){
-   const color=parse(rs.getPropertyValue(key).trim());
+   const value=rs.getPropertyValue(key).trim();
+   let color=parse(value);
+   // Named colors and other notations: let the browser normalize them (invalid values stay black).
+   if(!color&&value&&pen){pen.fillStyle='#000';pen.fillStyle=value;color=parse(pen.fillStyle)}
    if(color)samples.push({color,weight:18});
   }
-  result=infer(samples);
-  const primary=parse(result.primary);
-  const near=c=>c&&distance(c,primary)<80;
-  const mapped=new Map();
-  function ancestor(el){
-   for(let p=el.parentElement;p;p=p.parentElement){
-    if(mapped.has(p))return mapped.get(p);
-    const s=styles.get(p);if(!s||s.bg||s.decorated)return null;
+  return samples;
+ }
+ /* Shield content we do not recolor: it keeps its own text color and, if see-through, its original backdrop. */
+ function shield(el,d){
+  const backdrop=d.alpha===1&&d.own?null:d.floating?null:d.own||(d.parent&&d.parent.back);
+  const key=[d.color,backdrop,d.keep].join('|');
+  if(!kept.has(key)){
+   const id=kept.size,sel='html[data-cs-palette] [data-cs-auto-keep="'+id+'"]';
+   kept.set(key,id);
+   add(sel+'{color:'+d.color+' !important}');
+   // An empty live region must not turn into a visible box.
+   if(backdrop)add(sel+(d.keep?':not(:empty)':'')+'{background-color:'+hex(backdrop)+' !important}');
+  }
+  el.setAttribute('data-cs-auto-keep',kept.get(key));
+ }
+ function map(el,d){
+  const {own,fg,control,link,semantic}=d,outer=d.parent?d.parent.on:null,page=el===root||el===document.body;
+  let role=null;
+  if(d.keep||d.decorated||(d.floating&&d.alpha&&d.alpha<.75));
+  else if(page)role='canvas';
+  else if(own&&control&&near(own))role='action';
+  else if(own&&chroma(own)<35)role=semantic&&el.matches('header,nav')?'hero':'surface';
+  else if(own&&near(own)&&semantic)role='hero';
+  if(role)el.setAttribute('data-cs-auto-background',role);
+  d.on=role||(d.keep||d.decorated||d.alpha?null:outer);
+  if(!d.on){if(outer)shield(el,d);return}
+  if(fg&&!fg[3])return;
+  const c=fg&&fg.slice(0,3);
+  if(d.on==='action')d.text='action-text';
+  else if(link)d.text='accent';
+  else if(!role&&d.parent.text&&d.color===d.parent.color)d.text=d.parent.text;
+  else if(c&&chroma(c)>=35&&!near(c)){
+   // Other colored text may carry meaning: keep the hue, and adjust it only as far as contrast needs.
+   const key=hex(c);
+   if(!tints.has(key)){
+    tints.set(key,{name:'tint-'+tints.size,color:c});
+    add('html[data-cs-palette] [data-cs-auto-foreground="'+tints.get(key).name+'"]{color:var(--cs-auto-'+tints.get(key).name+') !important}');
    }
-   return null;
+   d.text=tints.get(key).name;
+  }else d.text='text';
+  el.setAttribute('data-cs-auto-foreground',d.text);
+ }
+ function tint(){
+  const id=root.getAttribute('data-cs-palette');
+  if(!id||!tints.size)return;
+  const s=getComputedStyle(root),bgs=['canvas','surface','hero'].map(k=>parse(s.getPropertyValue('--cs-'+k).trim()));
+  if(!bgs.every(Boolean))return;
+  for(const {name,color} of tints.values())tintRule.style.setProperty('--cs-auto-'+name,hex(readable(color,bgs,id.endsWith('-contrast')?7:4.5)));
+ }
+ /* Run fn against the original page: palette off and transitions frozen, restored before the next paint. */
+ function original(fn){
+  const active=root.getAttribute('data-cs-palette');
+  if(active===null)return fn();
+  root.setAttribute('data-cs-auto-measure','');root.removeAttribute('data-cs-palette');
+  try{return fn()}
+  finally{
+   root.setAttribute('data-cs-palette',active);
+   getComputedStyle(root).color;
+   root.removeAttribute('data-cs-auto-measure');
   }
-  for(const el of elements){
-   const d=styles.get(el);if(!d||d.decorated)continue;
-   const {bg,fg,control,link,semantic}=d;
-   let role=null;
-   if(el===root||el===document.body)role='canvas';
-   else if(bg&&control&&near(bg))role='action';
-   else if(bg&&chroma(bg)<35)role=semantic&&el.matches('header,nav')?'hero':'surface';
-   else if(bg&&near(bg)&&semantic)role='hero';
-   if(role){mapped.set(el,role);el.setAttribute('data-cs-auto-background',role)}
-   const effective=role||(!bg?ancestor(el):null);
-   if(!effective||!fg)continue;
-   // Unknown colored text may be a semantic status or custom brand asset: leave it alone.
-   if(chroma(fg)>=35&&!near(fg)&&!link&&effective!=='action')continue;
-   el.setAttribute('data-cs-auto-foreground',effective==='action'?'action-text':link?'accent':'text');
-  }
-  style=document.createElement('style');style.dataset.csAuto='true';if(scriptNonce)style.nonce=scriptNonce;
-  const css=modes.map(m=>{
-   const p=palette(result.primary,m);
-   return ':root[data-cs-palette="brand-'+m+'"]{color-scheme:'+(['dim','dark','oled'].includes(m)?'dark':'light')+';'+tokens.map(k=>'--cs-'+k+':'+p[k]+';').join('')+'}';
-  });
+ }
+ const style=document.createElement('style');
+ try{
+  style.dataset.csAuto='true';if(scriptNonce)style.nonce=scriptNonce;
+  const css=['[data-cs-auto-measure],[data-cs-auto-measure] *,[data-cs-auto-measure] ::before,[data-cs-auto-measure] ::after{transition:none !important}','html[data-cs-palette]{}'];
   for(const role of ['canvas','surface','hero','action']){
    const sel='html[data-cs-palette] [data-cs-auto-background="'+role+'"]';
    css.push(sel+',html[data-cs-palette][data-cs-auto-background="'+role+'"]{background-color:var(--cs-'+role+') !important}');
@@ -132,19 +232,45 @@ function init(){
   css.push('details[data-cs-auto-control]{position:fixed;right:1rem;bottom:1rem;z-index:1000;max-width:min(23rem,calc(100vw - 2rem));background:var(--cs-surface,#fff);color:var(--cs-text,#17202a);border:1px solid currentColor;border-radius:.6rem;padding:.65rem;box-shadow:0 2px 12px #0002;font:inherit}');
   css.push('details[data-cs-auto-control] summary{cursor:pointer;min-height:24px}details[data-cs-auto-control] select{max-width:100%}');
   style.textContent=css.join('\n');document.head.append(style);
-  if(!style.sheet||!style.sheet.cssRules.length)throw Error('Auto styling unavailable');
+  sheet=style.sheet;
+  if(!sheet||!sheet.cssRules.length)throw Error('Auto styling unavailable');
+  tintRule=sheet.cssRules[1];
+  original(()=>{
+   const list=read([root]);
+   result=infer(sample(list));primary=parse(result.primary);
+   for(const m of modes){
+    const p=palette(result.primary,m);
+    add(':root[data-cs-palette="brand-'+m+'"]{color-scheme:'+(['dim','dark','oled'].includes(m)?'dark':'light')+';'+tokens.map(k=>'--cs-'+k+':'+p[k]+';').join('')+'}');
+   }
+   for(const [el,d] of list)map(el,d);
+  });
  }catch(err){
-  style?.remove();
-  for(const el of elements){el.removeAttribute('data-cs-auto-background');el.removeAttribute('data-cs-auto-foreground')}
+  style.remove();
+  for(const el of [root,...document.querySelectorAll(marked)])clear(el);
   console.warn('ChromaShift Auto could not infer a theme',err);return;
- }finally{if(prior===null)root.removeAttribute('data-cs-palette');else root.setAttribute('data-cs-palette',prior)}
+ }
+ document.addEventListener('chromashift:change',tint);
  api.registerBrand(modes.map(m=>'brand-'+m));
+ tint();
  if(!document.querySelector('[data-cs-selector]')&&config.mount!=='false'){
   const panel=document.createElement('details');panel.dataset.csAutoControl='';
   const summary=document.createElement('summary');summary.textContent='Appearance';
   const control=document.createElement('div');control.dataset.csSelector='';control.setAttribute('aria-label','Appearance options');
   panel.append(summary,control);document.body.append(panel);
  }
+ // Content added or moved later. Observer callbacks run before the next paint, so there is no flash.
+ new MutationObserver(records=>{
+  const nodes=new Set(records.flatMap(r=>[...r.addedNodes]).filter(n=>n.nodeType===1&&n.isConnected));
+  const tops=[...nodes].filter(n=>{for(let p=n.parentElement;p;p=p.parentElement)if(nodes.has(p))return false;return true})
+   .filter(n=>!n.closest(skip));
+  if(!tops.length)return;
+  // Copies carry the marks of the element they were cloned from.
+  for(const top of tops)for(const el of [top,...top.querySelectorAll(marked)])clear(el);
+  const fresh=tops.filter(n=>!n.parentElement.closest(keep)&&info.has(n.parentElement));
+  if(!fresh.length)return;
+  original(()=>{for(const [el,d] of read(fresh))map(el,d)});
+  tint();
+ }).observe(document.body,{childList:true,subtree:true});
  window.ChromaShiftAuto=Object.freeze({brand:Object.freeze(result),palette:mode=>palette(result.primary,mode)});
  document.dispatchEvent(new CustomEvent('chromashift:inferred',{detail:result}));
 }

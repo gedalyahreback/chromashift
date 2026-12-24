@@ -71,10 +71,60 @@ Build with `npm run build:auto` and host `dist/chromashift-auto.js` on your site
 ```
 Do not also load the existing engine or selector scripts. The bundle includes the engine, selector, preset CSS, and an opt-in automatic inference layer. No WordPress installation, manual class assignment, remote AI, API keys, or network requests are needed by the inference itself.
 
-After the page DOM is ready, Auto samples a bounded set of computed colors and common brand CSS variables, weighting buttons, links, and semantic regions. It clusters chromatic samples, reports the inferred primary, optional secondary, and heuristic confidence via `ChromaShiftAuto.brand`, and registers six brand-derived modes (Light, Sepia, Dim, Dark, OLED Black, High Contrast). If no clear chromatic signal is present, it uses a neutral fallback. The original remains the default; existing saved brand preferences restore after inference. The visitor can choose a mode or restore the original. Use `data-mount="false"` to suppress the automatically mounted Appearance panel and provide your own `data-cs-selector` element instead.
+After the page DOM is ready, Auto samples computed colors and common brand CSS variables, weighting buttons, links, and semantic regions. It clusters chromatic samples, reports the inferred primary, optional secondary, and heuristic confidence via `ChromaShiftAuto.brand`, and registers six brand-derived modes (Light, Sepia, Dim, Dark, OLED Black, High Contrast). If no clear chromatic signal is present, it uses a neutral fallback. The original remains the default; existing saved brand preferences restore after inference. The visitor can choose a mode or restore the original. Use `data-mount="false"` to suppress the automatically mounted Appearance panel and provide your own `data-cs-selector` element instead.
 
 Demo: run the build, then serve the repo and visit `/examples/auto.html`. It contains no manually assigned appearance classes.
 
-**Experimental limitations:** The first pass is intentionally conservative. It maps ordinary visible DOM backgrounds and text, not all possible designs. It skips backgrounds with images/gradients, images, SVG, embedded frames, and explicit live/status regions; it does not sample logos, pseudo-elements, shadow DOM or later SPA content. Unrecognized chromatic backgrounds are retained. CSS rules with competing inline/important declarations and CSP may limit effects; the bundle supports copying the script nonce to its injected styles, but strict policies need their own review. High-contrast token tests do not establish whole-site accessibility. Review interactive, focus, status, and form states on staging before production. Auto currently generates modes from the primary color; secondary color is report-only. Automatic A/B assignment and the Studio brand importer are not changed. Automated real-browser and cross-framework compatibility tests are still required.
+### What is verified
 
-Use `npm test` for generator contrast and registration regressions, and `npm run build:auto` to produce the drop-in artifact. No WordPress plugin assets are modified by this experimental build.
+`npm run test:browser` drives the built bundle in Chromium against local fixture pages: a light site with CSS variables, a dark site, a site with no usable brand color, gradients and images, and status or alert colors. It checks:
+
+- the inferred color and confidence, and that all six modes register;
+- text contrast measured from rendered pixels in every mode: 4.5:1, or 7:1 in High Contrast. Alerts and gradients keep their original colors, so they are held to 4.5:1 in every mode;
+- that loading the script, and returning from any mode, restores every computed style exactly;
+- that alerts, status colors and images look the same in every mode;
+- keyboard-only use of the Appearance control, and restoring a saved mode;
+- content added, moved or cloned after load, menus hidden at load, and a page of 6,000 elements;
+- a strict content security policy, with and without a nonce.
+
+### How colors are mapped
+
+Auto reads hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`, `lab()`, `lch()` and `color()` (sRGB, linear sRGB and Display P3). Brand variables may also hold named colors. Inference samples the first 1,200 elements; mapping covers the whole page and content added later.
+
+Alerts, live regions, `aria-invalid` fields and anything marked `data-cs-ignore` are never recolored. Neither are gradients, background images and unrecognized colored boxes. If such an element is see-through, it keeps its original backdrop so it stays readable on a dark page. Other colored text keeps its hue and changes only as far as contrast needs.
+
+### Content security policy
+
+Auto injects two `<style>` elements, so `style-src` must allow them. With a nonce-based policy, put the nonce on the script tag and allow the same nonce for styles:
+
+```
+Content-Security-Policy: script-src 'nonce-R4nd0m'; style-src 'self' 'nonce-R4nd0m'
+```
+```html
+<script defer nonce="R4nd0m" src="/assets/chromashift-auto.js"></script>
+```
+
+Generate a new nonce for every response. Without a nonce (or `'unsafe-inline'`) in `style-src`, the browser blocks the styles: the page keeps its original look, no control is mounted, and the console shows a warning. A static host that cannot issue nonces cannot run Auto under a strict `style-src`. Auto makes no network requests, uses no `eval` or inline style attributes, and works with `require-trusted-types-for 'script'`.
+
+### Known limits
+
+- Tested in Chromium only, on synthetic pages. Firefox, Safari, WordPress themes and framework sites are untested.
+- Not mapped: shadow DOM, pseudo-element colors, SVG, iframes, borders, placeholders, and `color(rec2020)` or other wide-gamut spaces. Logos are not sampled.
+- Changes to existing elements are not tracked: a class added later that turns text red, or a stylesheet that loads after Auto, is not picked up.
+- Host rules that use `!important` with higher specificity win over Auto. Hover and active background changes on mapped elements are hidden while a mode is active.
+- Very pale tinted boxes without an alert role are treated as neutral surfaces and lose their tint.
+- Adding elements while a mode is active recalculates page styles: roughly 25 ms per batch at 3,000 elements and 100 ms at 10,000 on the test machine.
+- Passing these tests does not establish whole-site accessibility. Review focus, form and status states on staging before production.
+- Auto generates modes from the primary color; the secondary color is report-only.
+
+### Run the tests
+
+```sh
+npm ci                            # dev dependency: Playwright only
+npx playwright install chromium   # once, if no matching browser is installed
+npm test                          # Node: parser, palettes, engine
+npm run test:browser              # builds the bundle, then runs Chromium
+npm run build:auto                # writes dist/chromashift-auto.js (not committed)
+```
+
+The visitor bundle has no runtime dependencies. No WordPress plugin assets are modified by this experimental build.

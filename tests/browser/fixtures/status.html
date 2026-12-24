@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Status and alert colors</title>
+<style>:root{--primary-color:#1d4ed8}body{margin:0;background:#fff;color:#1f2937;font:16px/1.5 sans-serif}main{padding:24px}
+section{background:#f8fafc;padding:20px}a{color:#1d4ed8}button{background:#1d4ed8;color:#fff;border:0;padding:12px}
+.plain{color:#b91c1c}.box{background:#fee2e2;color:#991b1b;padding:12px}.warn{background:#fff3cd;padding:12px}
+.ok{background:#15803d;color:#fff;padding:4px 8px}.price{color:#15803d}input[aria-invalid=true]{border:2px solid #b91c1c;background:#fff;color:#1f2937}
+.toasts{position:fixed;top:0;right:0;width:200px;height:120px;pointer-events:none}</style>
+<script defer src="/dist/chromashift-auto.js"></script></head><body><main><section><p>Body copy <a href="#x">link</a> <button>Save</button></p>
+<p class="plain" id="alert-text" role="alert" data-original>Transparent alert, own text color.</p>
+<div class="box" id="alert-box" role="alert" data-original>Alert <strong>box</strong></div>
+<div id="alert-inherit" role="status" data-original>Status with no colors of its own</div>
+<div class="warn" id="warn" data-original>Warning callout without a role, inherited text</div>
+<p><span class="ok" data-original>Active</span> <span class="price">$20 saved</span></p>
+<input aria-invalid="true" value="bad@" aria-label="Email" data-original><div id="live" aria-live="polite" style="padding:4px"></div></section></main>
+<div class="toasts" id="toasts" aria-live="polite"></div></body></html>
