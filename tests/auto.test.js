@@ -40,3 +40,16 @@ test('engine registers inferred modes without changing existing initial appearan
  const restricted=make(null,{palettes:'blue-dark'});restricted.api.registerBrand(['brand-dark']);
  assert.equal(restricted.api.ids.includes('brand-dark'),false);
 });
+
+test('parser understands every color form browsers report, and only opaque ones',()=>{
+ const near=(input,expected)=>{const got=parse(input);assert.ok(got&&got.every((v,i)=>Math.abs(v-expected[i])<=1.5),input+' -> '+got)};
+ for(const [input,expected] of [
+  ['rgb(124 20 62)',[124,20,62]],['rgb(124 20 62 / 1)',[124,20,62]],['rgb(124 20 62 / 100%)',[124,20,62]],['rgb(50%, 0%, 100%)',[127.5,0,255]],
+  ['#7c143eff',[124,20,62]],['#f00f',[255,0,0]],
+  ['hsl(336, 72%, 28%)',[123,20,61]],['hsl(336 72% 28%)',[123,20,61]],['hsl(336deg 72% 28% / 1)',[123,20,61]],['hsla(120, 100%, 25%, 1)',[0,128,0]],['hsl(0.5turn 100% 50%)',[0,255,255]],['hsl(-120 100% 50%)',[0,0,255]],
+  ['oklch(0.627955 0.257683 29.2339)',[255,0,0]],['oklch(62.7955% 0.257683 29.2339deg)',[255,0,0]],['oklab(0.519752 -0.140302 0.107676)',[0,128,0]],['oklch(1 0 none)',[255,255,255]],
+  ['lab(54.29 80.81 69.89)',[255,0,0]],['lch(54.29 106.84 40.85)',[255,0,0]],
+  ['color(srgb 1 0.5 0)',[255,127.5,0]],['color(srgb-linear 1 0.2140 0)',[255,127.5,0]],['color(display-p3 0.5 0.5 0.5)',[127.5,127.5,127.5]],['color(display-p3 0.9175 0.2003 0.1386)',[255,0,0]]
+ ])near(input,expected);
+ for(const input of ['transparent','#7c143e80','rgb(1 2 3 / 50%)','hsl(1 2% 3% / 0.5)','oklch(0.5 0.1 20 / 0)','color(rec2020 1 0 0)','222 47% 11%','var(--x)','rgb(1 2)','',null])assert.equal(parse(input),null,String(input));
+});
