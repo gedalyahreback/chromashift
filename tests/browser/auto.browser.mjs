@@ -60,10 +60,10 @@ const custom=(t,css,html,options)=>{
 async function mode(page,id){
  await page.evaluate(async id=>{
   ChromaShift.set(id);
-  // Poll instead of awaiting Animation.finished, which can stay pending in Firefox.
-  const end=Date.now()+5000;
-  do await new Promise(r=>setTimeout(r,30));while(document.getAnimations().length&&Date.now()<end);
-  if(document.getAnimations().length)throw Error('Transitions did not finish after switching to '+id);
+  // Firefox and WebKit leave transitions pending on elements they do not draw, such as our closed panel's buttons.
+  const end=Date.now()+5000,busy=()=>document.getAnimations().some(a=>!a.effect.target.closest('details:not([open])'));
+  do await new Promise(r=>setTimeout(r,30));while(busy()&&Date.now()<end);
+  if(busy())throw Error('Transitions did not finish after switching to '+id);
  },id);
 }
 /** Every computed property of every page element (and its pseudo-elements), minus our own control. */
@@ -299,10 +299,11 @@ test('strict CSP without a nonce: the page stays original and nothing breaks',as
 test('strict CSP with a nonce shared by script and style: everything works',async t=>{
  const page=await open(t,'csp.html?csp=nonce');
  assert.deepEqual(page.problems,[]);
- for(const m of modes){await mode(page,'brand-'+m);await assertReadable(page,'brand-'+m)}
+ for(const m of modes)await mode(page,'brand-'+m);
  await page.evaluate(()=>{const p=document.createElement('p');p.textContent='Added later';document.querySelector('main').append(p)});
- await assertReadable(page,'brand-contrast');
+ // Checked before measuring: taking a screenshot makes WebKit inject a style of its own, which this policy blocks.
  assert.deepEqual(page.problems,[]);
+ for(const m of modes){await mode(page,'brand-'+m);await assertReadable(page,'brand-'+m)}
 });
 
 const base=':root{--brand-primary:#7c143e}body{background:#fff;color:#222;font:16px sans-serif}';
