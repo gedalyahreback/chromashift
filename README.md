@@ -151,3 +151,14 @@ npm run build:auto                # writes dist/chromashift-auto.js (not committ
 ```
 
 The visitor bundle has no runtime dependencies. No WordPress plugin assets are modified by this experimental build.
+
+## Chrome extension
+
+`extension/` puts the same six modes on any website, in the site's own color. Every site starts as Original. Choose a mode for one site or a default for the rest from the toolbar menu, or press Alt+Shift+C. Settings stay in Chrome, and nothing is written to the sites you visit.
+
+```sh
+npm run build:extension   # writes dist/extension; load it from chrome://extensions
+npm run test:extension    # runs it in Chromium
+```
+
+It uses `src/auto.js` with the `live` option, which also follows color changes after load, open shadow roots, neutral borders and single-color icons. Design and limits: [docs/browser-extension.md](docs/browser-extension.md).

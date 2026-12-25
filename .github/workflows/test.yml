@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm test
+      - if: matrix.browser == 'chromium'
+        run: npm run build:extension && node --test-reporter=tap --test tests/browser/extension.browser.mjs
       - run: npm run build:auto && node --test-reporter=tap tests/browser/auto.browser.mjs
         env:
           BROWSER: ${{ matrix.browser }}
