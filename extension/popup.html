@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ChromaShift</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/48.png" alt="" width="28" height="28"><h1>ChromaShift</h1></header>
+<main>
+ <section id="page">
+  <div class="head"><h2 id="host">This site</h2><span id="brand" hidden><i></i><span></span></span></div>
+  <p id="message" role="status" hidden></p>
+  <div id="modes" role="radiogroup" aria-labelledby="host"></div>
+  <div class="row"><button id="forget" class="link" hidden>Use my default here</button><button id="wrong" class="link" hidden>Looks wrong here</button></div>
+ </section>
+ <section>
+  <label class="field"><span>All other sites</span><select id="fallback"></select></label>
+  <label class="check" id="whenDarkRow"><input type="checkbox" id="whenDark"> Only while my computer is in dark mode</label>
+ </section>
+ <details id="problems" hidden><summary></summary><ul></ul><div class="row"><button id="copyProblems" class="link">Copy list</button><button id="clearProblems" class="link">Clear</button></div></details>
+</main>
+<footer><span id="update" role="status"></span><button id="updateNow" class="link">Check for updates</button></footer>
+<script src="shared.js"></script><script src="updater.js"></script><script src="popup.js"></script>
+</body>
+</html>
